@@ -12,6 +12,7 @@ func _ready() -> void:
 	if player != null and third_person_camera != null:
 		player.set_camera_node(third_person_camera)
 		third_person_camera.set_follow_target(player.get_camera_target())
+		third_person_camera.add_excluded_rid(player.get_rid())
 
 	if player != null and touch_controls != null:
 		player.set_touch_controls(touch_controls)

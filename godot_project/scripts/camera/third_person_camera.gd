@@ -18,8 +18,8 @@ extends Node3D
 @export var invert_y: bool = false
 
 @export_group("Comfort & Collision")
-@export var max_input_delta_per_step: float = 120.0
-@export_range(0.05, 0.5, 0.01) var collision_margin: float = 0.22
+@export var max_input_delta_pixels: float = 120.0
+@export_range(0.05, 0.5, 0.01) var collision_margin: float = 0.12
 
 @onready var yaw_pivot: Node3D = $YawPivot
 @onready var pitch_pivot: Node3D = $YawPivot/PitchPivot
@@ -37,7 +37,11 @@ var _mouse_drag_delta: Vector2 = Vector2.ZERO
 
 
 func _ready() -> void:
+	# Ensure camera follow and pivot rotation execute after PlayerController physics movement.
+	process_physics_priority = 10
 	_apply_camera_settings()
+	if camera_3d != null:
+		camera_3d.position = Vector3(0.0, 0.0, camera_distance)
 	_current_yaw_rad = _target_yaw_rad
 	_current_pitch_rad = _target_pitch_rad
 	yaw_pivot.rotation.y = _current_yaw_rad
@@ -56,6 +60,11 @@ func _input(event: InputEvent) -> void:
 			_mouse_drag_delta += mouse_motion.relative
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
+		_mouse_drag_delta = Vector2.ZERO
+
+
 func _physics_process(delta: float) -> void:
 	_apply_camera_settings()
 	_process_rotation(delta)
@@ -72,23 +81,32 @@ func set_touch_controls(controls: TouchControls) -> void:
 	_touch_controls = controls
 
 
+func add_excluded_rid(rid: RID) -> void:
+	if spring_arm != null and rid.is_valid():
+		spring_arm.add_excluded_object(rid)
+
+
 func get_horizontal_basis() -> Basis:
+	if yaw_pivot != null and yaw_pivot.is_inside_tree():
+		return Basis(Vector3.UP, yaw_pivot.global_rotation.y)
 	return Basis(Vector3.UP, _current_yaw_rad)
 
 
 func _apply_camera_settings() -> void:
 	if spring_arm != null:
-		spring_arm.spring_length = camera_distance
-		spring_arm.margin = collision_margin
+		if not is_equal_approx(spring_arm.spring_length, camera_distance):
+			spring_arm.spring_length = camera_distance
+		if not is_equal_approx(spring_arm.margin, collision_margin):
+			spring_arm.margin = collision_margin
 
 
 func _process_rotation(delta: float) -> void:
-	var mouse_delta: Vector2 = _mouse_drag_delta.limit_length(max_input_delta_per_step)
+	var mouse_delta: Vector2 = _mouse_drag_delta.limit_length(max_input_delta_pixels)
 	_mouse_drag_delta = Vector2.ZERO
 
 	var touch_delta: Vector2 = Vector2.ZERO
 	if _touch_controls != null:
-		touch_delta = _touch_controls.consume_camera_drag_delta().limit_length(max_input_delta_per_step)
+		touch_delta = _touch_controls.consume_camera_drag_delta().limit_length(max_input_delta_pixels)
 
 	var yaw_degrees: float = (touch_delta.x * touch_sensitivity + mouse_delta.x * mouse_sensitivity) * rotation_speed
 	var pitch_degrees: float = (touch_delta.y * touch_sensitivity + mouse_delta.y * mouse_sensitivity) * rotation_speed
