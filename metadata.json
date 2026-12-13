@@ -1,0 +1,6 @@
+{
+  "name": "Survival Phase 1",
+  "description": "Godot 4.3 Phase 1 prototype: 3D third-person player controller, camera, and multitouch Android controls.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
