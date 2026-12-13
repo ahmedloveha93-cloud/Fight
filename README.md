@@ -84,7 +84,9 @@ The preset in `godot_project/export_presets.cfg` prepares the project-level Andr
 
 ---
 
-## Current Verification Status
+## Review vs. Engine Verification Status
 
-- **Verified by static inspection:** Godot 4.3 syntax, `.tscn` `format=3` scene node paths/resources, camera `SpringArm3D` collision hierarchy, `CharacterBody3D` physics order, and multitouch index isolation logic.
-- **Not verified at runtime:** Opening in Godot 4.3 Editor, desktop playtest, Android APK export, and physical Android multitouch testing have **not** been executed in this environment (Godot Engine and Android device/ADB are not present in this container).
+- **Textual / static review only (human/agent code inspection):**
+  - Reviewed file structure, GDScript 4.3 API usage, `.tscn` resource counts/node paths, `SpringArm3D` / `Camera3D` hierarchy, `CharacterBody3D` movement logic, and multitouch index isolation in source text.
+- **Not verified by Godot Engine or Android runtime:**
+  - Godot 4.3 Editor / CLI was **not** executed in this environment, so GDScript compilation, `.tscn` loading inside Godot, runtime 3D physics/camera collision, desktop playtest, Android APK export, and physical Android multitouch testing remain **unverified** until run locally in Godot 4.3 and on an Android device.
