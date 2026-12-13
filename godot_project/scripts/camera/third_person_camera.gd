@@ -42,6 +42,7 @@ func _ready() -> void:
 	_apply_camera_settings()
 	if camera_3d != null:
 		camera_3d.position = Vector3.ZERO
+		camera_3d.make_current()
 	_current_yaw_rad = _target_yaw_rad
 	_current_pitch_rad = _target_pitch_rad
 	yaw_pivot.rotation.y = _current_yaw_rad

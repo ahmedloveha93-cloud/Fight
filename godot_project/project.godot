@@ -12,7 +12,7 @@ config_version=5
 
 config/name="Survival Phase 1"
 config/description="Phase 1 foundation for a 3D third-person survival game targeting Android (player controller, camera, and multitouch controls)."
-run/main_scene="res://scenes/main/test_world.tscn"
+run/main_scene="res://scenes/debug/diagnostic_loader.tscn"
 config/features=PackedStringArray("4.3", "Mobile")
 config/icon="res://icon.svg"
 
@@ -67,3 +67,6 @@ pointing/emulate_mouse_from_touch=false
 renderer/rendering_method="mobile"
 renderer/rendering_method.mobile="mobile"
 textures/vram_compression/import_etc2_astc=true
+anti_aliasing/quality/msaa_3d=0
+lights_and_shadows/directional_shadow/size=1024
+lights_and_shadows/directional_shadow/soft_shadow_filter_quality=0

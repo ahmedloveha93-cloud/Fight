@@ -84,9 +84,19 @@ The preset in `godot_project/export_presets.cfg` prepares the project-level Andr
 
 ---
 
+## Automated Cloud Build (GitHub Actions)
+
+A workflow is included at `.github/workflows/build-godot-android-apk.yml` to build and verify a Debug APK using **Godot 4.3-stable**, **OpenJDK 17**, **Android SDK (API 34)**, and **Godot 4.3 Export Templates**:
+
+1. Push/sync this repository to GitHub (`main` or `master`) or trigger **Actions → Build Godot 4.3 Android Debug APK → Run workflow**.
+2. Once the workflow completes, download the `survival-phase1-debug-apk` artifact from the workflow run summary.
+3. Extract `survival-phase1-debug.apk` and install it on your Android 10 device (`arm64-v8a`).
+
+---
+
 ## Review vs. Engine Verification Status
 
 - **Textual / static review only (human/agent code inspection):**
-  - Reviewed file structure, GDScript 4.3 API usage, `.tscn` resource counts/node paths, `SpringArm3D` / `Camera3D` hierarchy, `CharacterBody3D` movement logic, and multitouch index isolation in source text.
-- **Not verified by Godot Engine or Android runtime:**
-  - Godot 4.3 Editor / CLI was **not** executed in this environment, so GDScript compilation, `.tscn` loading inside Godot, runtime 3D physics/camera collision, desktop playtest, Android APK export, and physical Android multitouch testing remain **unverified** until run locally in Godot 4.3 and on an Android device.
+  - Reviewed file structure, GDScript 4.3 API usage, `.tscn` resource counts/node paths, `SpringArm3D` / `Camera3D` hierarchy, `CharacterBody3D` movement logic, multitouch index isolation, and Mobile renderer settings tuned for mid-range devices such as Samsung Galaxy A7 (2018) (`arm64-v8a`, `msaa_3d=0`, `directional_shadow/size=1024`).
+- **Not verified by Godot Engine, GitHub Actions runner, or Android runtime:**
+  - Godot 4.3 Editor / CLI, GitHub Actions, Android APK export, and physical Android 10 testing have **not** been executed in this environment (Godot Engine, Export Templates, outbound GitHub push, and an Android device/ADB are not present in this container).
