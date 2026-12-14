@@ -16,3 +16,32 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 script = ExtResource("2_virtual_joystick")
+
+[node name="ModeButtons" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 32.0
+offset_top = -286.0
+offset_right = 244.0
+offset_bottom = -234.0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="WalkButton" type="Button" parent="ModeButtons"]
+layout_mode = 0
+offset_right = 100.0
+offset_bottom = 52.0
+focus_mode = 0
+mouse_filter = 1
+text = "WALK"
+
+[node name="RunButton" type="Button" parent="ModeButtons"]
+layout_mode = 0
+offset_left = 112.0
+offset_right = 212.0
+offset_bottom = 52.0
+focus_mode = 0
+mouse_filter = 1
+text = "RUN"

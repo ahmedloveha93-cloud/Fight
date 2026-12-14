@@ -88,7 +88,7 @@ static func _test_3d_physics_movement_and_collision(tree: SceneTree) -> Dictiona
 		err = "Player did not settle onto Ground after physics frames (y=%s)." % str(player.global_position.y)
 
 	if err.is_empty():
-		# Phase A: Walk speed test via touch joystick displacement ~0.66 -> remapped 0.60 (steady walk plateau = 1.8 m/s).
+		# Phase A: Default WALK mode: even full joystick displacement moves at walk_speed (~1.8 m/s).
 		var origin := Vector2(200.0, 400.0)
 		var press := InputEventScreenTouch.new()
 		press.index = 0
@@ -96,10 +96,10 @@ static func _test_3d_physics_movement_and_collision(tree: SceneTree) -> Dictiona
 		press.position = origin
 		controls._input(press)
 
-		var walk_drag := InputEventScreenDrag.new()
-		walk_drag.index = 0
-		walk_drag.position = origin + Vector2(0.0, -59.4)
-		controls._input(walk_drag)
+		var full_drag := InputEventScreenDrag.new()
+		full_drag.index = 0
+		full_drag.position = Vector2(200.0, 200.0)
+		controls._input(full_drag)
 
 		var z_before_walk: float = player.global_position.z
 		for _i in range(45):
@@ -108,27 +108,64 @@ static func _test_3d_physics_movement_and_collision(tree: SceneTree) -> Dictiona
 		var walk_speed_actual: float = Vector2(player.velocity.x, player.velocity.z).length()
 		var walk_delta_z: float = z_before_walk - player.global_position.z
 
-		if walk_delta_z < 0.7:
+		if controls.is_run_mode_active():
+			err = "TouchControls must default to WALK mode."
+		elif walk_delta_z < 0.7:
 			err = "Player barely moved forward during walk phase (delta_z=%s)." % str(walk_delta_z)
 		elif walk_speed_actual < 1.45 or walk_speed_actual > 2.15:
-			err = "Walk speed out of expected ~1.8 m/s range: got %s m/s." % str(walk_speed_actual)
+			err = "Walk speed out of expected ~1.8 m/s range even at full joystick pull: got %s m/s." % str(walk_speed_actual)
 
 	if err.is_empty():
-		# Phase B: Run speed test via full joystick pull (magnitude = 1.0 -> 4.6 m/s).
-		var run_drag := InputEventScreenDrag.new()
-		run_drag.index = 0
-		run_drag.position = Vector2(200.0, 200.0)
-		controls._input(run_drag)
+		# Phase B: Tap RUN button with finger 1 while finger 0 keeps holding the joystick.
+		var run_btn_center: Vector2 = controls.run_button.get_global_rect().get_center()
+		var run_press := InputEventScreenTouch.new()
+		run_press.index = 1
+		run_press.pressed = true
+		run_press.position = run_btn_center
+		controls._input(run_press)
+
+		var run_release := InputEventScreenTouch.new()
+		run_release.index = 1
+		run_release.pressed = false
+		run_release.position = run_btn_center
+		controls._input(run_release)
 
 		for _i in range(45):
 			await tree.physics_frame
 
 		var run_speed_actual: float = Vector2(player.velocity.x, player.velocity.z).length()
-		if run_speed_actual < 3.6:
+		if not controls.is_run_mode_active():
+			err = "Tapping RUN button failed to activate run mode while joystick was held."
+		elif run_speed_actual < 3.6:
 			err = "Run speed did not accelerate clearly above walk speed (got %s m/s, expected > 3.6)." % str(run_speed_actual)
 
 	if err.is_empty():
-		# Phase C: Continue running into WallNorth (centered at z=-10, front face at z=-9.5, capsule radius=0.35).
+		# Phase C: Tap WALK button with finger 1 while finger 0 still holds joystick -> smoothly returns to walk_speed.
+		var walk_btn_center: Vector2 = controls.walk_button.get_global_rect().get_center()
+		var walk_press := InputEventScreenTouch.new()
+		walk_press.index = 1
+		walk_press.pressed = true
+		walk_press.position = walk_btn_center
+		controls._input(walk_press)
+
+		var walk_release := InputEventScreenTouch.new()
+		walk_release.index = 1
+		walk_release.pressed = false
+		walk_release.position = walk_btn_center
+		controls._input(walk_release)
+
+		for _i in range(45):
+			await tree.physics_frame
+
+		var switched_walk_speed: float = Vector2(player.velocity.x, player.velocity.z).length()
+		if controls.is_run_mode_active():
+			err = "Tapping WALK button failed to deactivate run mode."
+		elif switched_walk_speed < 1.45 or switched_walk_speed > 2.25:
+			err = "Switching RUN -> WALK did not return to ~1.8 m/s (got %s m/s)." % str(switched_walk_speed)
+
+	if err.is_empty():
+		# Phase D: Switch back to RUN and run into WallNorth (front face at z=-9.5).
+		controls.set_run_mode(true)
 		for _i in range(150):
 			await tree.physics_frame
 

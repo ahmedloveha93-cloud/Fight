@@ -1,15 +1,17 @@
 class_name TestPlayerConfig
 extends RefCounted
 
-## Unit tests for PlayerController scene structure, movement constants, and speed curve.
+## Unit tests for PlayerController scene structure, movement constants,
+## direction-only joystick with WALK/RUN mode speed selection, and keyboard support.
 
 const PLAYER_SCENE_PATH: String = "res://scenes/player/player.tscn"
+const TOUCH_SCENE_PATH: String = "res://scenes/ui/touch_controls.tscn"
 
 
 static func run_all() -> Array[Dictionary]:
 	var results: Array[Dictionary] = []
 	results.append(_test_player_scene_and_defaults())
-	results.append(_test_speed_curve_walk_plateau_and_run())
+	results.append(_test_walk_run_mode_and_keyboard_support())
 	return results
 
 
@@ -38,10 +40,6 @@ static func _test_player_scene_and_defaults() -> Dictionary:
 		err = "Expected walk_speed = 1.8, got %s" % str(player.walk_speed)
 	elif not is_equal_approx(player.run_speed, 4.6):
 		err = "Expected run_speed = 4.6, got %s" % str(player.run_speed)
-	elif not is_equal_approx(player.walk_cruise_start, 0.45):
-		err = "Expected walk_cruise_start = 0.45, got %s" % str(player.walk_cruise_start)
-	elif not is_equal_approx(player.run_input_threshold, 0.78):
-		err = "Expected run_input_threshold = 0.78, got %s" % str(player.run_input_threshold)
 	elif not is_equal_approx(player.ground_acceleration, 9.5):
 		err = "Expected ground_acceleration = 9.5, got %s" % str(player.ground_acceleration)
 	elif not is_equal_approx(player.ground_deceleration, 12.0):
@@ -55,38 +53,99 @@ static func _test_player_scene_and_defaults() -> Dictionary:
 	return _pass(test_name)
 
 
-static func _test_speed_curve_walk_plateau_and_run() -> Dictionary:
-	var test_name: String = "Player analog speed curve (creep -> steady walk -> run)"
-	var packed: PackedScene = ResourceLoader.load(PLAYER_SCENE_PATH) as PackedScene
-	if packed == null:
-		return _fail(test_name, "Could not load " + PLAYER_SCENE_PATH)
+static func _test_walk_run_mode_and_keyboard_support() -> Dictionary:
+	var test_name: String = "Player direction-only joystick with WALK/RUN modes & keyboard support"
+	var packed_player: PackedScene = ResourceLoader.load(PLAYER_SCENE_PATH) as PackedScene
+	var packed_touch: PackedScene = ResourceLoader.load(TOUCH_SCENE_PATH) as PackedScene
+	if packed_player == null or packed_touch == null:
+		return _fail(test_name, "Could not load player or touch controls scene.")
 
-	var player: PlayerController = packed.instantiate() as PlayerController
-	var s_zero: float = player._map_analog_magnitude_to_speed(0.0)
-	var s_half_creep: float = player._map_analog_magnitude_to_speed(0.225)
-	var s_walk_start: float = player._map_analog_magnitude_to_speed(0.45)
-	var s_walk_mid: float = player._map_analog_magnitude_to_speed(0.62)
-	var s_walk_end: float = player._map_analog_magnitude_to_speed(0.78)
-	var s_run_mid: float = player._map_analog_magnitude_to_speed(0.89)
-	var s_run_max: float = player._map_analog_magnitude_to_speed(1.0)
-	player.free()
+	var player: PlayerController = packed_player.instantiate() as PlayerController
+	var controls: TouchControls = packed_touch.instantiate() as TouchControls
+	var joystick: VirtualJoystick = controls.get_node_or_null("VirtualJoystick") as VirtualJoystick
+	var err: String = ""
 
-	if not is_equal_approx(s_zero, 0.0):
-		return _fail(test_name, "Speed at 0.0 must be 0.0, got %s" % str(s_zero))
-	if absf(s_half_creep - 0.9) > 0.02:
-		return _fail(test_name, "Speed at 0.225 expected ~0.9, got %s" % str(s_half_creep))
-	if not is_equal_approx(s_walk_start, 1.8) or not is_equal_approx(s_walk_mid, 1.8) or not is_equal_approx(s_walk_end, 1.8):
-		return _fail(
-			test_name,
-			"Walk plateau [0.45..0.78] must hold 1.8 m/s (got %s, %s, %s)." % [
-				str(s_walk_start), str(s_walk_mid), str(s_walk_end)
+	if player == null or controls == null or joystick == null:
+		err = "Failed to instantiate PlayerController or TouchControls/VirtualJoystick."
+	else:
+		player.set_touch_controls(controls)
+
+		# 1. Idle joystick -> zero speed.
+		player._update_desired_movement_input()
+		var idle_speed: float = player._target_move_speed
+
+		# 2. WALK mode (default): both partial and full joystick pull stay at walk_speed (1.8).
+		controls.set_run_mode(false)
+		joystick.begin_touch(Vector2(200.0, 400.0))
+		joystick.update_touch(Vector2(200.0, 365.0))
+		player._update_desired_movement_input()
+		var walk_partial_speed: float = player._target_move_speed
+		var walk_partial_dir: Vector2 = player._input_direction_2d
+
+		joystick.update_touch(Vector2(200.0, 280.0))
+		player._update_desired_movement_input()
+		var walk_full_speed: float = player._target_move_speed
+
+		# 3. RUN mode: both partial and full joystick pull use run_speed (4.6).
+		controls.set_run_mode(true)
+		joystick.update_touch(Vector2(235.0, 400.0))
+		player._update_desired_movement_input()
+		var run_partial_speed: float = player._target_move_speed
+		var run_partial_dir: Vector2 = player._input_direction_2d
+
+		joystick.update_touch(Vector2(320.0, 400.0))
+		player._update_desired_movement_input()
+		var run_full_speed: float = player._target_move_speed
+
+		# 4. Switch back to WALK mid-movement -> returns immediately to walk_speed (1.8).
+		controls.set_run_mode(false)
+		player._update_desired_movement_input()
+		var back_to_walk_speed: float = player._target_move_speed
+
+		joystick.end_touch()
+		player._update_desired_movement_input()
+		var post_release_speed: float = player._target_move_speed
+
+		# 5. Keyboard fallback (WASD + sprint action) remains functional.
+		Input.action_press("move_forward")
+		player._update_desired_movement_input()
+		var kb_walk_speed: float = player._target_move_speed
+		Input.action_press("sprint")
+		player._update_desired_movement_input()
+		var kb_run_speed: float = player._target_move_speed
+		Input.action_release("sprint")
+		Input.action_release("move_forward")
+
+		if not is_equal_approx(idle_speed, 0.0):
+			err = "Expected idle speed 0.0, got %s" % str(idle_speed)
+		elif not is_equal_approx(walk_partial_speed, 1.8) or not is_equal_approx(walk_full_speed, 1.8):
+			err = "WALK mode must hold 1.8 regardless of joystick magnitude (got partial=%s, full=%s)." % [
+				str(walk_partial_speed), str(walk_full_speed)
 			]
-		)
-	if absf(s_run_mid - 3.2) > 0.02:
-		return _fail(test_name, "Mid-sprint speed at 0.89 expected ~3.2, got %s" % str(s_run_mid))
-	if not is_equal_approx(s_run_max, 4.6):
-		return _fail(test_name, "Max sprint speed at 1.0 expected 4.6, got %s" % str(s_run_max))
+		elif not walk_partial_dir.is_equal_approx(Vector2(0.0, -1.0)):
+			err = "Joystick did not pass normalized direction in WALK mode: %s" % str(walk_partial_dir)
+		elif not is_equal_approx(run_partial_speed, 4.6) or not is_equal_approx(run_full_speed, 4.6):
+			err = "RUN mode must hold 4.6 regardless of joystick magnitude (got partial=%s, full=%s)." % [
+				str(run_partial_speed), str(run_full_speed)
+			]
+		elif not run_partial_dir.is_equal_approx(Vector2(1.0, 0.0)):
+			err = "Joystick did not pass normalized direction in RUN mode: %s" % str(run_partial_dir)
+		elif not is_equal_approx(back_to_walk_speed, 1.8):
+			err = "Switching RUN -> WALK failed to restore 1.8 target speed (got %s)." % str(back_to_walk_speed)
+		elif not is_equal_approx(post_release_speed, 0.0):
+			err = "Expected 0.0 target speed after joystick release, got %s" % str(post_release_speed)
+		elif not is_equal_approx(kb_walk_speed, 1.8) or not is_equal_approx(kb_run_speed, 4.6):
+			err = "Keyboard movement/sprint regression (walk=%s, run=%s)." % [
+				str(kb_walk_speed), str(kb_run_speed)
+			]
 
+	if controls != null:
+		controls.free()
+	if player != null:
+		player.free()
+
+	if not err.is_empty():
+		return _fail(test_name, err)
 	return _pass(test_name)
 
 

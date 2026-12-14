@@ -1,13 +1,12 @@
 class_name PlayerController
 extends CharacterBody3D
 
-## Third-person CharacterBody3D controller supporting proportional touch joystick and desktop WASD.
+## Third-person CharacterBody3D controller supporting direction-only touch joystick,
+## explicit WALK/RUN mode selection, and desktop WASD/Sprint input.
 
 @export_group("Movement Speeds")
 @export var walk_speed: float = 1.8
 @export var run_speed: float = 4.6
-@export_range(0.1, 0.75, 0.05) var walk_cruise_start: float = 0.45
-@export_range(0.1, 0.95, 0.05) var run_input_threshold: float = 0.78
 
 @export_group("Acceleration & Turning")
 @export var ground_acceleration: float = 9.5
@@ -91,13 +90,14 @@ func _apply_movement(delta: float) -> void:
 
 func _update_desired_movement_input() -> void:
 	var touch_vector: Vector2 = Vector2.ZERO
+	var touch_run_active: bool = false
 	if _touch_controls != null:
 		touch_vector = _touch_controls.get_move_vector()
+		touch_run_active = _touch_controls.is_run_mode_active()
 
 	if touch_vector.length() > 0.001:
-		var magnitude: float = clampf(touch_vector.length(), 0.0, 1.0)
 		_input_direction_2d = touch_vector.normalized()
-		_target_move_speed = _map_analog_magnitude_to_speed(magnitude)
+		_target_move_speed = run_speed if touch_run_active else walk_speed
 		return
 
 	var desktop_vector: Vector2 = Input.get_vector(
@@ -109,21 +109,8 @@ func _update_desired_movement_input() -> void:
 	)
 	if desktop_vector.length_squared() > 0.0001:
 		_input_direction_2d = desktop_vector.normalized()
-		_target_move_speed = run_speed if Input.is_action_pressed("sprint") else walk_speed
+		_target_move_speed = run_speed if (Input.is_action_pressed("sprint") or touch_run_active) else walk_speed
 		return
 
 	_input_direction_2d = Vector2.ZERO
 	_target_move_speed = 0.0
-
-
-func _map_analog_magnitude_to_speed(magnitude: float) -> float:
-	var effective_walk_start: float = minf(walk_cruise_start, maxf(run_input_threshold - 0.05, 0.05))
-	if magnitude <= effective_walk_start:
-		var creep_t: float = magnitude / maxf(effective_walk_start, 0.01)
-		return walk_speed * clampf(creep_t, 0.0, 1.0)
-
-	if magnitude <= run_input_threshold:
-		return walk_speed
-
-	var run_t: float = (magnitude - run_input_threshold) / maxf(1.0 - run_input_threshold, 0.01)
-	return lerpf(walk_speed, run_speed, clampf(run_t, 0.0, 1.0))
