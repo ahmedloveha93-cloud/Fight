@@ -92,6 +92,8 @@ jobs:
             godot_project/scenes/camera/third_person_camera.tscn \
             godot_project/scenes/ui/touch_controls.tscn \
             godot_project/tests/run_tests.gd \
+            godot_project/tests/runner_evaluator.gd \
+            godot_project/tests/unit/test_runner_reliability.gd \
             godot_project/tests/unit/test_player_config.gd \
             godot_project/tests/unit/test_camera_rig.gd \
             godot_project/tests/unit/test_touch_multitouch.gd \
@@ -106,7 +108,7 @@ jobs:
         run: |
           set -o pipefail
           "$HOME/godot/Godot_v${GODOT_VERSION}_linux.x86_64" --headless --path godot_project --import 2>&1 | tee "${GITHUB_WORKSPACE}/godot_import_log.txt"
-          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script" "${GITHUB_WORKSPACE}/godot_import_log.txt"; then
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|previously freed" "${GITHUB_WORKSPACE}/godot_import_log.txt"; then
             echo "GDScript or import error detected during Stage 2."
             exit 1
           fi
@@ -115,32 +117,108 @@ jobs:
         run: |
           set -o pipefail
           "$HOME/godot/Godot_v${GODOT_VERSION}_linux.x86_64" --headless --path godot_project --quit-after 5 2>&1 | tee "${GITHUB_WORKSPACE}/godot_headless_log.txt"
-          if grep -E "SCRIPT ERROR|\[DIAGNOSTIC\] \[FAIL\]" "${GITHUB_WORKSPACE}/godot_headless_log.txt"; then
-            echo "Godot headless scene load check reported errors."
+          if grep -E "SCRIPT ERROR|Parse Error|previously freed|\[DIAGNOSTIC\] \[FAIL\]" "${GITHUB_WORKSPACE}/godot_headless_log.txt"; then
+            echo "Godot headless scene load check reported script or diagnostic errors."
             exit 1
           fi
+          python3 - <<'PY'
+          import sys
+          with open("godot_headless_log.txt", "r", encoding="utf-8", errors="replace") as f:
+              lines = f.read().splitlines()
+          bad = []
+          dummy_count = 0
+          for i, line in enumerate(lines):
+              if "ERROR:" in line:
+                  nxt = lines[i + 1] if i + 1 < len(lines) else ""
+                  if line.strip() == 'ERROR: Parameter "m" is null.' and "at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:" in nxt:
+                      dummy_count += 1
+                  else:
+                      bad.append(f"L{i+1}: {line} | {nxt.strip()}")
+          print(f"Stage 3 log audit: dummy_mesh_storage_notes={dummy_count}, unexpected_errors={len(bad)}")
+          if bad:
+              print("\n".join(bad))
+              sys.exit(1)
+          PY
 
       - name: Stage 4 - Run Unit and 3D Integration Test Suite
         run: |
           set -o pipefail
           "$HOME/godot/Godot_v${GODOT_VERSION}_linux.x86_64" --headless --path godot_project -s res://tests/run_tests.gd 2>&1 | tee "${GITHUB_WORKSPACE}/godot_tests_log.txt"
-          test -f "godot_project/tests/reports/test_report.txt"
-          test -f "godot_project/tests/reports/test_report.json"
-          if grep -E "SCRIPT ERROR|Parse Error" "${GITHUB_WORKSPACE}/godot_tests_log.txt"; then
-            echo "GDScript error detected during Stage 4 test execution."
+          test -s "godot_project/tests/reports/test_report.txt"
+          test -s "godot_project/tests/reports/test_report.json"
+          if grep -E "SCRIPT ERROR|Parse Error|previously freed" "${GITHUB_WORKSPACE}/godot_tests_log.txt"; then
+            echo "GDScript runtime error detected during Stage 4 test execution."
             exit 1
           fi
+          python3 - <<'PY'
+          import json, sys
+          with open("godot_tests_log.txt", "r", encoding="utf-8", errors="replace") as f:
+              lines = f.read().splitlines()
+          bad_log = []
+          dummy_count = 0
+          for i, line in enumerate(lines):
+              if "ERROR:" in line:
+                  nxt = lines[i + 1] if i + 1 < len(lines) else ""
+                  if line.strip() == 'ERROR: Parameter "m" is null.' and "at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:" in nxt:
+                      dummy_count += 1
+                  else:
+                      bad_log.append(f"L{i+1}: {line} | {nxt.strip()}")
+          print(f"Stage 4 log audit: dummy_mesh_storage_notes={dummy_count}, unexpected_errors={len(bad_log)}")
+          if bad_log:
+              print("\n".join(bad_log))
+              sys.exit(1)
+
+          with open("godot_project/tests/reports/test_report.json", "r", encoding="utf-8") as f:
+              data = json.load(f)
+          s = data.get("summary", {})
+          total = s.get("total_executed", -1)
+          passed = s.get("passed", -1)
+          failed = s.get("failed", -1)
+          status = data.get("overall_status")
+          code = data.get("exit_code")
+          results = data.get("results", [])
+          bad = [r for r in results if r.get("status") != "PASSED"]
+          if status != "PASSED" or code != 0 or failed != 0 or total <= 0 or passed + failed != total or len(results) != total or bad:
+              print("Report validation failed:", {"status": status, "code": code, "summary": s, "non_passed": bad})
+              sys.exit(1)
+          print(f"Verified test_report.json strictly: total={total}, passed={passed}, failed={failed}, status={status}")
+          PY
 
       - name: Stage 5 - Run Standalone CI Performance Benchmark
         run: |
           set -o pipefail
           "$HOME/godot/Godot_v${GODOT_VERSION}_linux.x86_64" --headless --path godot_project res://tests/performance/perf_benchmark.tscn -- --duration=3 --auto-quit 2>&1 | tee "${GITHUB_WORKSPACE}/godot_perf_log.txt"
-          test -f "godot_project/tests/reports/perf_report.txt"
-          test -f "godot_project/tests/reports/perf_report.json"
-          if grep -E "SCRIPT ERROR|\[ERROR\]" "${GITHUB_WORKSPACE}/godot_perf_log.txt"; then
+          test -s "godot_project/tests/reports/perf_report.txt"
+          test -s "godot_project/tests/reports/perf_report.json"
+          if grep -E "SCRIPT ERROR|Parse Error|previously freed|\[ERROR\]" "${GITHUB_WORKSPACE}/godot_perf_log.txt"; then
             echo "Performance benchmark reported runtime or script errors."
             exit 1
           fi
+          python3 - <<'PY'
+          import json, sys
+          with open("godot_perf_log.txt", "r", encoding="utf-8", errors="replace") as f:
+              lines = f.read().splitlines()
+          bad_log = []
+          dummy_count = 0
+          for i, line in enumerate(lines):
+              if "ERROR:" in line:
+                  nxt = lines[i + 1] if i + 1 < len(lines) else ""
+                  if line.strip() == 'ERROR: Parameter "m" is null.' and "at: mesh_get_surface_count (servers/rendering/dummy/storage/mesh_storage.h:" in nxt:
+                      dummy_count += 1
+                  else:
+                      bad_log.append(f"L{i+1}: {line} | {nxt.strip()}")
+          print(f"Stage 5 log audit: dummy_mesh_storage_notes={dummy_count}, unexpected_errors={len(bad_log)}")
+          if bad_log:
+              print("\n".join(bad_log))
+              sys.exit(1)
+
+          with open("godot_project/tests/reports/perf_report.json", "r", encoding="utf-8") as f:
+              perf = json.load(f)
+          if perf.get("status") != "PASSED" or perf.get("errors") or perf.get("measured_frames", 0) <= 0:
+              print("Performance report validation failed:", perf)
+              sys.exit(1)
+          print(f"Verified perf_report.json: status={perf['status']}, measured_frames={perf['measured_frames']}, avg_fps={perf['average_fps']:.2f}")
+          PY
 
       - name: Stage 6 - Export Android Debug APK
         run: |

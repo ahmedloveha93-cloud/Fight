@@ -8,6 +8,8 @@ const REPORT_TXT_PATH: String = "res://tests/reports/test_report.txt"
 const REPORT_JSON_PATH: String = "res://tests/reports/test_report.json"
 const MAX_TIMEOUT_SECONDS: float = 60.0
 
+const EvaluatorScript = preload("res://tests/runner_evaluator.gd")
+const TestRunnerReliabilityScript = preload("res://tests/unit/test_runner_reliability.gd")
 const TestPlayerConfigScript = preload("res://tests/unit/test_player_config.gd")
 const TestCameraRigScript = preload("res://tests/unit/test_camera_rig.gd")
 const TestTouchMultitouchScript = preload("res://tests/unit/test_touch_multitouch.gd")
@@ -32,15 +34,15 @@ func _process(delta: float) -> bool:
 	_elapsed += delta
 	if not _finished and _elapsed >= MAX_TIMEOUT_SECONDS:
 		_finished = true
-		var timeout_results: Array[Dictionary] = [
+		var timeout_eval: Dictionary = EvaluatorScript.evaluate_results([
 			{
 				"name": "Test Runner Watchdog",
 				"category": "runner",
 				"status": "FAILED",
 				"reason": "Test suite timed out after %.1f seconds." % MAX_TIMEOUT_SECONDS
 			}
-		]
-		_write_reports(timeout_results, 1)
+		])
+		_write_reports(timeout_eval)
 		printerr("[TEST_RUNNER] TIMEOUT after %.1f seconds." % MAX_TIMEOUT_SECONDS)
 		quit(1)
 		return true
@@ -48,12 +50,14 @@ func _process(delta: float) -> bool:
 
 
 func _run_suite_async() -> void:
-	var results: Array[Dictionary] = []
+	var results: Array = []
 
-	# 1. Code & Scene Integrity checks
+	# 1. Code, Scene & Mesh Resource Integrity checks
 	results.append_array(_check_core_project_resources())
+	results.append(_check_scene_meshes_and_materials())
 
-	# 2. Unit Tests (pure GDScript logic & scene component configurations)
+	# 2. Runner Reliability Negative Tests & Core Unit Tests
+	results.append_array(TestRunnerReliabilityScript.run_all())
 	results.append_array(TestPlayerConfigScript.run_all())
 	results.append_array(TestCameraRigScript.run_all(root))
 	results.append_array(TestTouchMultitouchScript.run_all(root))
@@ -61,17 +65,17 @@ func _run_suite_async() -> void:
 	# 3. 3D Simulation Integration Tests
 	results.append_array(await TestWorldSimulationScript.run_all(self))
 
-	var failed_count: int = 0
-	for item in results:
-		if item.get("status", "") == "FAILED":
-			failed_count += 1
+	var evaluated: Dictionary = EvaluatorScript.evaluate_results(results)
+	var reports_saved: bool = _write_reports(evaluated)
+	if not reports_saved:
+		evaluated["overall_status"] = "FAILED"
+		evaluated["exit_code"] = 1
+		printerr("[TEST_RUNNER] CRITICAL: Failed to write or verify test_report.txt / test_report.json.")
 
-	var exit_code: int = 1 if failed_count > 0 else 0
-	_write_reports(results, exit_code)
-	_print_console_summary(results, exit_code)
+	_print_console_summary(evaluated, reports_saved)
 
 	_finished = true
-	quit(exit_code)
+	quit(int(evaluated["exit_code"]))
 
 
 func _check_core_project_resources() -> Array[Dictionary]:
@@ -124,25 +128,79 @@ func _check_core_project_resources() -> Array[Dictionary]:
 	return checks
 
 
-func _write_reports(results: Array[Dictionary], exit_code: int) -> void:
+func _check_scene_meshes_and_materials() -> Dictionary:
+	var test_name: String = "All MeshInstance3D nodes contain valid non-null Mesh and Material resources"
+	var scene_paths: Array[String] = [
+		"res://scenes/player/player.tscn",
+		"res://scenes/main/test_world.tscn"
+	]
+
+	var checked_meshes: int = 0
+	var errors: PackedStringArray = PackedStringArray()
+
+	for scene_path in scene_paths:
+		var packed: PackedScene = ResourceLoader.load(scene_path) as PackedScene
+		if packed == null:
+			errors.append("Cannot load scene: " + scene_path)
+			continue
+		var inst: Node = packed.instantiate()
+		if inst == null:
+			errors.append("Cannot instantiate scene: " + scene_path)
+			continue
+
+		var mesh_nodes: Array[Node] = inst.find_children("*", "MeshInstance3D", true, false)
+		for node in mesh_nodes:
+			var mi: MeshInstance3D = node as MeshInstance3D
+			checked_meshes += 1
+			if mi.mesh == null:
+				errors.append("%s -> %s has null mesh." % [scene_path, str(mi.name)])
+			elif mi.mesh is PrimitiveMesh:
+				var prim: PrimitiveMesh = mi.mesh as PrimitiveMesh
+				if prim.material == null:
+					errors.append("%s -> %s PrimitiveMesh has null material." % [scene_path, str(mi.name)])
+
+		inst.free()
+
+	if checked_meshes == 0:
+		return {
+			"name": test_name,
+			"category": "code_and_scenes",
+			"status": "FAILED",
+			"reason": "No MeshInstance3D nodes found to verify."
+		}
+	if not errors.is_empty():
+		return {
+			"name": test_name,
+			"category": "code_and_scenes",
+			"status": "FAILED",
+			"reason": " | ".join(errors)
+		}
+
+	return {
+		"name": "%s (%d checked)" % [test_name, checked_meshes],
+		"category": "code_and_scenes",
+		"status": "PASSED",
+		"reason": ""
+	}
+
+
+func _write_reports(evaluated: Dictionary) -> bool:
 	var reports_dir_abs: String = ProjectSettings.globalize_path("res://tests/reports")
-	DirAccess.make_dir_recursive_absolute(reports_dir_abs)
+	var mkdir_err: Error = DirAccess.make_dir_recursive_absolute(reports_dir_abs)
+	if mkdir_err != OK and not DirAccess.dir_exists_absolute(reports_dir_abs):
+		printerr("[TEST_RUNNER] Could not create reports directory: ", reports_dir_abs)
+		return false
 
-	var total_executed: int = results.size()
-	var passed: int = 0
-	var failed: int = 0
-	var failures: Array[Dictionary] = []
-
-	for r in results:
-		if r.get("status", "") == "PASSED":
-			passed += 1
-		else:
-			failed += 1
-			failures.append(r)
-
+	var normalized_results: Array = evaluated["results"]
+	var total_executed: int = int(evaluated["total_executed"])
+	var passed: int = int(evaluated["passed"])
+	var failed: int = int(evaluated["failed"])
+	var overall_status: String = str(evaluated["overall_status"])
+	var exit_code: int = int(evaluated["exit_code"])
 	var unable_count: int = ANDROID_DEVICE_ONLY_CHECKS.size()
+
 	var next_recommendation: String
-	if failed > 0:
+	if failed > 0 or overall_status != "PASSED":
 		next_recommendation = "Fix the failed test(s) listed below and re-run the test suite before exporting APK."
 	else:
 		next_recommendation = "All automated code, scene, and headless simulation checks passed. Next step: export APK and verify on a physical Android device."
@@ -156,28 +214,39 @@ func _write_reports(results: Array[Dictionary], exit_code: int) -> void:
 	lines.append("  - Passed                   : %d" % passed)
 	lines.append("  - Failed                   : %d" % failed)
 	lines.append("  - Not Runnable Here (Phone): %d" % unable_count)
-	lines.append("  - Overall Automated Status : %s" % ("PASSED" if exit_code == 0 else "FAILED"))
+	lines.append("  - Overall Automated Status : %s" % overall_status)
+	lines.append("  - Exit Code                : %d" % exit_code)
 	lines.append("  - Recommended Next Step    : " + next_recommendation)
 	lines.append("")
 	lines.append("----------------------------------------------------------------")
 	lines.append("TIER SEPARATION (WHAT THIS RUN PROVES vs DOES NOT PROVE)")
 	lines.append("----------------------------------------------------------------")
-	lines.append("  [1] Code & Scene Integrity   : EXECUTED here (scripts & .tscn loading)")
+	lines.append("  [1] Code & Scene Integrity   : EXECUTED here (scripts, .tscn & Mesh/Material resources)")
 	lines.append("  [2] Headless 3D Simulation   : EXECUTED here (physics, walk/run, collision, multitouch logic)")
 	lines.append("  [3] Android APK Build/Sign   : EXECUTED separately in GitHub Actions export/apksigner steps")
 	lines.append("  [4] Physical Android Device  : NOT RUNNABLE in CI/headless (requires real phone)")
 	lines.append("")
 	lines.append("----------------------------------------------------------------")
+	lines.append("HEADLESS MESH DIAGNOSTIC NOTE")
+	lines.append("----------------------------------------------------------------")
+	lines.append("  Godot 4.3 --headless uses the Dummy rendering server; tearing down")
+	lines.append("  MeshInstance3D nodes in Dummy MeshStorage can emit:")
+	lines.append("  'ERROR: Parameter \"m\" is null. at: mesh_get_surface_count'.")
+	lines.append("  All scene MeshInstance3D & Material resources are explicitly verified")
+	lines.append("  non-null by the automated resource check above.")
+	lines.append("")
+	lines.append("----------------------------------------------------------------")
 	lines.append("DETAILED AUTOMATED RESULTS")
 	lines.append("----------------------------------------------------------------")
-	for r in results:
+	for r in normalized_results:
+		var entry: Dictionary = r as Dictionary
 		var line: String = "[%s] (%s) %s" % [
-			str(r.get("status", "UNKNOWN")),
-			str(r.get("category", "general")),
-			str(r.get("name", "unnamed"))
+			str(entry["status"]),
+			str(entry["category"]),
+			str(entry["name"])
 		]
 		lines.append(line)
-		var reason: String = str(r.get("reason", ""))
+		var reason: String = str(entry["reason"])
 		if not reason.is_empty():
 			lines.append("         Reason: " + reason)
 
@@ -188,13 +257,10 @@ func _write_reports(results: Array[Dictionary], exit_code: int) -> void:
 	for item in ANDROID_DEVICE_ONLY_CHECKS:
 		lines.append("  [NOT_RUN_ON_CI] " + item)
 
-	var txt_file := FileAccess.open(REPORT_TXT_PATH, FileAccess.WRITE)
-	if txt_file != null:
-		txt_file.store_string("\n".join(lines) + "\n")
-		txt_file.close()
+	var txt_ok: bool = _write_text_file_verified(REPORT_TXT_PATH, "\n".join(lines) + "\n")
 
 	var payload: Dictionary = {
-		"overall_status": "PASSED" if exit_code == 0 else "FAILED",
+		"overall_status": overall_status,
 		"exit_code": exit_code,
 		"summary": {
 			"total_executed": total_executed,
@@ -203,29 +269,56 @@ func _write_reports(results: Array[Dictionary], exit_code: int) -> void:
 			"unable_to_run_in_ci": unable_count,
 			"recommended_next_step": next_recommendation
 		},
-		"results": results,
+		"results": normalized_results,
 		"android_device_only_checks": ANDROID_DEVICE_ONLY_CHECKS
 	}
-	var json_file := FileAccess.open(REPORT_JSON_PATH, FileAccess.WRITE)
-	if json_file != null:
-		json_file.store_string(JSON.stringify(payload, "\t") + "\n")
-		json_file.close()
+	var json_ok: bool = _write_text_file_verified(REPORT_JSON_PATH, JSON.stringify(payload, "\t") + "\n")
+
+	if not (txt_ok and json_ok):
+		if FileAccess.file_exists(REPORT_TXT_PATH):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(REPORT_TXT_PATH))
+		if FileAccess.file_exists(REPORT_JSON_PATH):
+			DirAccess.remove_absolute(ProjectSettings.globalize_path(REPORT_JSON_PATH))
+		return false
+
+	return true
 
 
-func _print_console_summary(results: Array[Dictionary], exit_code: int) -> void:
+func _write_text_file_verified(res_path: String, content: String) -> bool:
+	var file := FileAccess.open(res_path, FileAccess.WRITE)
+	if file == null:
+		printerr("[TEST_RUNNER] Failed to open report for writing: ", res_path)
+		return false
+	file.store_string(content)
+	var write_err: Error = file.get_error()
+	file.close()
+	if write_err != OK and write_err != ERR_FILE_EOF:
+		printerr("[TEST_RUNNER] Write error (%s) saving: %s" % [str(write_err), res_path])
+		return false
+	if not FileAccess.file_exists(res_path):
+		return false
+	var verify_file := FileAccess.open(res_path, FileAccess.READ)
+	if verify_file == null:
+		return false
+	var length: int = verify_file.get_length()
+	verify_file.close()
+	return length > 0
+
+
+func _print_console_summary(evaluated: Dictionary, reports_saved: bool) -> void:
 	print("=== GODOT AUTOMATED TEST SUITE ===")
-	var passed: int = 0
-	var failed: int = 0
-	for r in results:
-		var status: String = str(r.get("status", "UNKNOWN"))
-		if status == "PASSED":
-			passed += 1
-		else:
-			failed += 1
-		print("[%s] (%s) %s" % [status, str(r.get("category", "")), str(r.get("name", ""))])
-		var reason: String = str(r.get("reason", ""))
+	for r in evaluated["results"]:
+		var entry: Dictionary = r as Dictionary
+		print("[%s] (%s) %s" % [str(entry["status"]), str(entry["category"]), str(entry["name"])])
+		var reason: String = str(entry["reason"])
 		if not reason.is_empty():
 			print("  -> Reason: " + reason)
-	print("Summary: executed=%d, passed=%d, failed=%d, android_only=%d, exit_code=%d" % [
-		results.size(), passed, failed, ANDROID_DEVICE_ONLY_CHECKS.size(), exit_code
+	print("Summary: executed=%d, passed=%d, failed=%d, status=%s, reports_saved=%s, android_only=%d, exit_code=%d" % [
+		int(evaluated["total_executed"]),
+		int(evaluated["passed"]),
+		int(evaluated["failed"]),
+		str(evaluated["overall_status"]),
+		str(reports_saved),
+		ANDROID_DEVICE_ONLY_CHECKS.size(),
+		int(evaluated["exit_code"])
 	])

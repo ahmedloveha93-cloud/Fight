@@ -40,3 +40,9 @@ godot --path godot_project res://tests/performance/perf_benchmark.tscn -- --dura
 2. **Headless 3D Simulation:** `CharacterBody3D` gravity, walk/run speed curve, `WallNorth` collision, `SpringArm3D` retraction, and multitouch index ownership.
 3. **Android APK Build & Signing:** Godot `--export-debug "Android"`, internal asset checks, and `apksigner verify`.
 4. **Physical Android Device Only (Cannot be verified in CI):** Real Mali-G71 MP2 GPU rendering/smoothness, thermal throttling, battery drain, physical multitouch ergonomics, and 5–10 minute sustained stability.
+
+## 4. Strict Failure Rules & Headless `mesh_get_surface_count` Note
+
+- Only explicit `PASSED` results with valid names count as passed; empty dictionaries, `null`, `UNKNOWN`, or any non-`PASSED` status immediately fail the test suite with exit code `1`.
+- Godot 4.3 `--headless` uses the Dummy rendering server (`servers/rendering/dummy/storage/mesh_storage.h`), which can log `ERROR: Parameter "m" is null. at: mesh_get_surface_count` when tearing down `MeshInstance3D` nodes.
+- All scene `MeshInstance3D` and `Material` resources in `player.tscn` and `test_world.tscn` are explicitly validated as non-null by `run_tests.gd`, and CI only isolates that exact Dummy-driver message while failing on all other `ERROR:` lines.

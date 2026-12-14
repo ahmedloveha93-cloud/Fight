@@ -67,8 +67,11 @@ static func _test_3d_physics_movement_and_collision(tree: SceneTree) -> Dictiona
 	if packed == null:
 		return _fail(test_name, "Could not load " + WORLD_SCENE_PATH)
 
-	var world: TestWorld = packed.instantiate() as TestWorld
+	var raw_inst: Node = packed.instantiate()
+	var world: TestWorld = raw_inst as TestWorld
 	if world == null:
+		if raw_inst != null:
+			raw_inst.free()
 		return _fail(test_name, "Root of test_world.tscn must be TestWorld.")
 
 	tree.root.add_child(world)
@@ -79,7 +82,9 @@ static func _test_3d_physics_movement_and_collision(tree: SceneTree) -> Dictiona
 	var controls: TouchControls = world.touch_controls
 	var err: String = ""
 
-	if not player.is_on_floor():
+	if player == null or controls == null:
+		err = "TestWorld missing Player or TouchControls reference."
+	elif not player.is_on_floor():
 		err = "Player did not settle onto Ground after physics frames (y=%s)." % str(player.global_position.y)
 
 	if err.is_empty():
@@ -134,7 +139,8 @@ static func _test_3d_physics_movement_and_collision(tree: SceneTree) -> Dictiona
 				str(player.global_position.z), str(player.velocity.z)
 			]
 
-	controls.reset_all_touches()
+	if controls != null:
+		controls.reset_all_touches()
 	world.queue_free()
 	await tree.process_frame
 	await tree.process_frame
@@ -150,11 +156,21 @@ static func _test_camera_spring_arm_obstacle_retraction(tree: SceneTree) -> Dict
 	if packed == null:
 		return _fail(test_name, "Could not load " + WORLD_SCENE_PATH)
 
-	var world: TestWorld = packed.instantiate() as TestWorld
+	var raw_inst: Node = packed.instantiate()
+	var world: TestWorld = raw_inst as TestWorld
+	if world == null:
+		if raw_inst != null:
+			raw_inst.free()
+		return _fail(test_name, "Root of test_world.tscn must be TestWorld.")
 	tree.root.add_child(world)
 	await tree.physics_frame
 
 	var cam_rig: ThirdPersonCamera = world.third_person_camera
+	if cam_rig == null or cam_rig.spring_arm == null:
+		world.queue_free()
+		await tree.process_frame
+		await tree.process_frame
+		return _fail(test_name, "TestWorld missing ThirdPersonCamera or SpringArm3D.")
 	cam_rig.set_follow_target(null)
 	# Place rig 1.2 m in front of WallNorth (front face z=-9.5) and point SpringArm3D (+Z local) toward -Z (WallNorth).
 	cam_rig.global_position = Vector3(0.0, 1.45, -8.3)

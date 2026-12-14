@@ -52,7 +52,13 @@ static func _test_camera_pitch_clamping_and_horizontal_basis(tree_root: Window) 
 		return _fail(test_name, "Could not load " + CAMERA_SCENE_PATH)
 
 	var cam_rig: ThirdPersonCamera = packed.instantiate() as ThirdPersonCamera
+	if cam_rig == null:
+		return _fail(test_name, "Root node must use ThirdPersonCamera script.")
+
 	tree_root.add_child(cam_rig)
+
+	var min_pitch_deg: float = cam_rig.min_pitch_degrees
+	var max_pitch_deg: float = cam_rig.max_pitch_degrees
 
 	# Simulate strong upward and downward mouse drags while right mouse action is not required via internal delta.
 	cam_rig._mouse_drag_delta = Vector2(50.0, -5000.0)
@@ -70,10 +76,10 @@ static func _test_camera_pitch_clamping_and_horizontal_basis(tree_root: Window) 
 	tree_root.remove_child(cam_rig)
 	cam_rig.free()
 
-	if upper_pitch_deg > cam_rig.max_pitch_degrees + 0.01:
-		return _fail(test_name, "Upper pitch exceeded max_pitch_degrees: %s" % str(upper_pitch_deg))
-	if lower_pitch_deg < cam_rig.min_pitch_degrees - 0.01:
-		return _fail(test_name, "Lower pitch fell below min_pitch_degrees: %s" % str(lower_pitch_deg))
+	if upper_pitch_deg > max_pitch_deg + 0.01:
+		return _fail(test_name, "Upper pitch exceeded max_pitch_degrees: %s > %s" % [str(upper_pitch_deg), str(max_pitch_deg)])
+	if lower_pitch_deg < min_pitch_deg - 0.01:
+		return _fail(test_name, "Lower pitch fell below min_pitch_degrees: %s < %s" % [str(lower_pitch_deg), str(min_pitch_deg)])
 	if absf(basis.z.y) > 0.0001 or absf(basis.x.y) > 0.0001:
 		return _fail(test_name, "Horizontal basis leaked vertical Y component: %s" % str(basis))
 
