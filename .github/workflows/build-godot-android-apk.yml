@@ -27,13 +27,34 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install Android SDK API 34 and Build-Tools
+      - name: Configure Android SDK (platform-tools, API 34, Build-Tools 34.0.0)
         run: |
-          yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0"
+          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=${SDK_ROOT}" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=${SDK_ROOT}" >> "$GITHUB_ENV"
+
+          SDKMANAGER="${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$(command -v sdkmanager)"
+          fi
+          echo "Using sdkmanager: ${SDKMANAGER}"
+
+          yes | "$SDKMANAGER" --licenses > /dev/null || true
+
+          PACKAGES_TO_INSTALL=""
+          [ -d "${SDK_ROOT}/platform-tools" ] || PACKAGES_TO_INSTALL="${PACKAGES_TO_INSTALL} platform-tools"
+          [ -d "${SDK_ROOT}/platforms/android-34" ] || PACKAGES_TO_INSTALL="${PACKAGES_TO_INSTALL} platforms;android-34"
+          [ -d "${SDK_ROOT}/build-tools/34.0.0" ] || PACKAGES_TO_INSTALL="${PACKAGES_TO_INSTALL} build-tools;34.0.0"
+
+          if [ -n "$PACKAGES_TO_INSTALL" ]; then
+            "$SDKMANAGER" --install $PACKAGES_TO_INSTALL
+          else
+            echo "Required Android SDK packages are already installed."
+          fi
+
+          test -d "${SDK_ROOT}/platform-tools"
+          test -d "${SDK_ROOT}/platforms/android-34"
+          test -x "${SDK_ROOT}/build-tools/34.0.0/apksigner"
 
       - name: Install Godot 4.3-stable and Export Templates
         run: |
@@ -74,6 +95,14 @@ jobs:
         run: |
           "$HOME/godot/Godot_v${GODOT_VERSION}_linux.x86_64" --headless --path godot_project --import
 
+      - name: Run Godot 4.3 Headless Scene Check
+        run: |
+          "$HOME/godot/Godot_v${GODOT_VERSION}_linux.x86_64" --headless --path godot_project --quit-after 5 2>&1 | tee "${GITHUB_WORKSPACE}/godot_headless_log.txt"
+          if grep -E "SCRIPT ERROR|\[DIAGNOSTIC\] \[FAIL\]" "${GITHUB_WORKSPACE}/godot_headless_log.txt"; then
+            echo "Godot headless diagnostic check reported errors."
+            exit 1
+          fi
+
       - name: Export Android Debug APK
         run: |
           mkdir -p "${GITHUB_WORKSPACE}/build"
@@ -87,7 +116,7 @@ jobs:
           sha256sum "$APK_PATH"
           unzip -t "$APK_PATH" > /dev/null
           unzip -l "$APK_PATH" | grep -E "AndroidManifest\.xml|classes\.dex|lib/arm64-v8a/libgodot_android\.so"
-          unzip -l "$APK_PATH" | grep -E "assets/.*(project\.binary|test_world\.tscn)"
+          unzip -l "$APK_PATH" | grep -E "assets/.*(project\.binary|diagnostic_loader\.tscn|test_world\.tscn)"
           "${ANDROID_HOME}/build-tools/34.0.0/apksigner" verify --verbose "$APK_PATH"
 
       - name: Upload Debug APK Artifact
