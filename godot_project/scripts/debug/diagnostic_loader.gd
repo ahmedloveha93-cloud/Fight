@@ -1,9 +1,9 @@
 extends Node
 
-## Temporary Phase 1 diagnostic bootstrapper that loads the real test_world.tscn
+## Phase 3 bootstrapper that loads the real industrial_zone_world.tscn
 ## and displays each startup stage on screen to isolate black-screen failures.
 
-const MAIN_SCENE_PATH: String = "res://scenes/main/test_world.tscn"
+const MAIN_SCENE_PATH: String = "res://scenes/main/industrial_zone_world.tscn"
 
 @onready var error_backdrop: ColorRect = $DiagnosticOverlay/ErrorBackdrop
 @onready var status_panel: PanelContainer = $DiagnosticOverlay/StatusPanel

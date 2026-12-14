@@ -15,6 +15,7 @@ const TestPlayerConfigScript = preload("res://tests/unit/test_player_config.gd")
 const TestCameraRigScript = preload("res://tests/unit/test_camera_rig.gd")
 const TestTouchMultitouchScript = preload("res://tests/unit/test_touch_multitouch.gd")
 const TestWorldSimulationScript = preload("res://tests/integration/test_world_simulation.gd")
+const TestIndustrialZoneScript = preload("res://tests/integration/test_industrial_zone.gd")
 
 const ANDROID_DEVICE_ONLY_CHECKS: Array[String] = [
 	"Thermal throttling and sustained smoothness on Mali-G71 MP2 (Samsung Galaxy A7 2018)",
@@ -66,6 +67,7 @@ func _run_suite_async() -> void:
 
 	# 3. 3D Simulation Integration Tests
 	results.append_array(await TestWorldSimulationScript.run_all(self))
+	results.append_array(await TestIndustrialZoneScript.run_all(self))
 
 	var evaluated: Dictionary = EvaluatorScript.evaluate_results(results)
 	var reports_saved: bool = _write_reports(evaluated)
@@ -86,6 +88,8 @@ func _check_core_project_resources() -> Array[Dictionary]:
 		"res://scenes/debug/diagnostic_loader.tscn",
 		"res://scenes/debug/perf_overlay.tscn",
 		"res://scenes/main/test_world.tscn",
+		"res://scenes/main/industrial_zone_world.tscn",
+		"res://scenes/world/industrial_sector_01.tscn",
 		"res://scenes/player/player.tscn",
 		"res://scenes/camera/third_person_camera.tscn",
 		"res://scenes/ui/touch_controls.tscn",
@@ -136,7 +140,9 @@ func _check_scene_meshes_and_materials() -> Dictionary:
 	var test_name: String = "All MeshInstance3D nodes contain valid non-null Mesh and Material resources"
 	var scene_paths: Array[String] = [
 		"res://scenes/player/player.tscn",
-		"res://scenes/main/test_world.tscn"
+		"res://scenes/main/test_world.tscn",
+		"res://scenes/world/industrial_sector_01.tscn",
+		"res://scenes/main/industrial_zone_world.tscn"
 	]
 
 	var checked_meshes: int = 0

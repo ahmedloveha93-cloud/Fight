@@ -89,6 +89,8 @@ jobs:
             godot_project/scenes/debug/diagnostic_loader.tscn \
             godot_project/scenes/debug/perf_overlay.tscn \
             godot_project/scenes/main/test_world.tscn \
+            godot_project/scenes/main/industrial_zone_world.tscn \
+            godot_project/scenes/world/industrial_sector_01.tscn \
             godot_project/scenes/player/player.tscn \
             godot_project/scenes/camera/third_person_camera.tscn \
             godot_project/scenes/ui/touch_controls.tscn \
@@ -101,6 +103,7 @@ jobs:
             godot_project/tests/unit/test_camera_rig.gd \
             godot_project/tests/unit/test_touch_multitouch.gd \
             godot_project/tests/integration/test_world_simulation.gd \
+            godot_project/tests/integration/test_industrial_zone.gd \
             godot_project/tests/performance/perf_benchmark.tscn \
             godot_project/tests/performance/perf_benchmark.gd; do
             test -f "$f" || { echo "Missing required file: $f"; exit 1; }
@@ -242,7 +245,7 @@ jobs:
           sha256sum "$APK_PATH"
           unzip -t "$APK_PATH" > /dev/null
           unzip -l "$APK_PATH" | grep -E "AndroidManifest\.xml|classes\.dex|lib/arm64-v8a/libgodot_android\.so"
-          unzip -l "$APK_PATH" | grep -E "assets/.*(project\.binary|diagnostic_loader\.tscn|test_world\.tscn)"
+          unzip -l "$APK_PATH" | grep -E "assets/.*(project\.binary|diagnostic_loader\.tscn|test_world\.tscn|industrial_zone_world\.tscn)"
           "${ANDROID_HOME}/build-tools/34.0.0/apksigner" verify --verbose "$APK_PATH"
 
       - name: Stage 8a - Upload Automated Test and Performance Reports (Always)
