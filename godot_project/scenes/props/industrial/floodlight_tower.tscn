@@ -1,0 +1,80 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_concrete_dark.tres" id="1_conc"]
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_steel_beam.tres" id="2_steel"]
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_metal_dark.tres" id="3_dark"]
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_facility_beacon.tres" id="4_beacon"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_footing"]
+material = ExtResource("1_conc")
+top_radius = 0.28
+bottom_radius = 0.36
+height = 0.55
+radial_segments = 8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_mast_low"]
+material = ExtResource("2_steel")
+top_radius = 0.11
+bottom_radius = 0.15
+height = 3.2
+radial_segments = 8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_mast_top"]
+material = ExtResource("2_steel")
+top_radius = 0.075
+bottom_radius = 0.11
+height = 2.8
+radial_segments = 8
+
+[sub_resource type="BoxMesh" id="BoxMesh_crossarm"]
+material = ExtResource("3_dark")
+size = Vector3(1.25, 0.1, 0.12)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lamp_head"]
+material = ExtResource("3_dark")
+size = Vector3(0.36, 0.22, 0.46)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lamp_face"]
+material = ExtResource("4_beacon")
+size = Vector3(0.3, 0.14, 0.08)
+
+[node name="FloodlightTowerVisual" type="Node3D"]
+
+[node name="ConcreteBase" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.275, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_footing")
+
+[node name="MastLower" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.0, 0)
+mesh = SubResource("CylinderMesh_mast_low")
+
+[node name="MastUpper" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.9, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_mast_top")
+
+[node name="CrossArm" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 6.2, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_crossarm")
+
+[node name="LampHeadLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.906308, 0.422618, 0, -0.422618, 0.906308, -0.42, 6.18, 0.18)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_lamp_head")
+
+[node name="LampLensLeft" type="MeshInstance3D" parent="LampHeadLeft"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, 0.22)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_lamp_face")
+
+[node name="LampHeadRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.906308, 0.422618, 0, -0.422618, 0.906308, 0.42, 6.18, 0.18)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_lamp_head")
+
+[node name="LampLensRight" type="MeshInstance3D" parent="LampHeadRight"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.02, 0.22)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_lamp_face")

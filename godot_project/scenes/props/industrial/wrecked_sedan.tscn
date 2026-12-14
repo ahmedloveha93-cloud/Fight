@@ -1,0 +1,127 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_metal_rust.tres" id="1_rust"]
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_metal_dark.tres" id="2_dark"]
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_glass_tinted.tres" id="3_glass"]
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_concrete_dark.tres" id="4_tire"]
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_steel_beam.tres" id="5_steel"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_chassis"]
+material = ExtResource("1_rust")
+size = Vector3(3.85, 0.46, 1.72)
+
+[sub_resource type="PrismMesh" id="PrismMesh_hood"]
+material = ExtResource("1_rust")
+left_to_right = 1.0
+size = Vector3(1.15, 0.24, 1.66)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cab"]
+material = ExtResource("2_dark")
+size = Vector3(1.65, 0.52, 1.52)
+
+[sub_resource type="PrismMesh" id="PrismMesh_windshield"]
+material = ExtResource("3_glass")
+left_to_right = 1.0
+size = Vector3(0.45, 0.5, 1.44)
+
+[sub_resource type="BoxMesh" id="BoxMesh_glass_side"]
+material = ExtResource("3_glass")
+size = Vector3(1.25, 0.32, 1.55)
+
+[sub_resource type="BoxMesh" id="BoxMesh_bumper"]
+material = ExtResource("5_steel")
+size = Vector3(0.18, 0.22, 1.76)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_wheel"]
+material = ExtResource("4_tire")
+top_radius = 0.34
+bottom_radius = 0.34
+height = 0.24
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_hub"]
+material = ExtResource("5_steel")
+top_radius = 0.17
+bottom_radius = 0.17
+height = 0.26
+radial_segments = 10
+
+[node name="WreckedSedanVisual" type="Node3D"]
+
+[node name="LowerBody" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.14, 0)
+mesh = SubResource("BoxMesh_chassis")
+
+[node name="SlopedHood" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.28, 0.16, 0)
+mesh = SubResource("PrismMesh_hood")
+
+[node name="TrunkSlope" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.32, 0.14, 0)
+cast_shadow = 0
+mesh = SubResource("PrismMesh_hood")
+
+[node name="CabinRoof" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.34, 0)
+mesh = SubResource("BoxMesh_cab")
+
+[node name="Windshield" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.82, 0.34, 0)
+cast_shadow = 0
+mesh = SubResource("PrismMesh_windshield")
+
+[node name="RearWindow" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, 1.05, 0.33, 0)
+cast_shadow = 0
+mesh = SubResource("PrismMesh_windshield")
+
+[node name="SideWindows" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.12, 0.33, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_glass_side")
+
+[node name="FrontBumper" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.96, -0.26, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_bumper")
+
+[node name="RearBumper" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.96, -0.26, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_bumper")
+
+[node name="WheelFL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -1.25, -0.32, 0.82)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_wheel")
+
+[node name="HubFL" type="MeshInstance3D" parent="WheelFL"]
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_hub")
+
+[node name="WheelFR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, -1.25, -0.32, -0.82)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_wheel")
+
+[node name="HubFR" type="MeshInstance3D" parent="WheelFR"]
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_hub")
+
+[node name="WheelRL" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 1.22, -0.32, 0.82)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_wheel")
+
+[node name="HubRL" type="MeshInstance3D" parent="WheelRL"]
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_hub")
+
+[node name="WheelRR" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0, -1, 0, 1, 0, 1.22, -0.36, -0.82)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_wheel")
+
+[node name="HubRR" type="MeshInstance3D" parent="WheelRR"]
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_hub")

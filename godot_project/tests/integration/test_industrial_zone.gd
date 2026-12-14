@@ -1,10 +1,10 @@
 class_name TestIndustrialZone
 extends RefCounted
 
-## Phase 3 integration tests verifying the Industrial Power District level:
-## layout zones, faction/stealth/lure anchors, Mobile lighting/Filmic config,
-## dynamic 3D navigation & WestCheckpointBooth collision, and full 4-wall
-## physical perimeter containment (proving the player cannot leave bounds).
+## Phase 3 & 3B integration tests verifying the Industrial Power District:
+## modular architectural scenes/materials, exact ZoneAnchors, Filmic lighting &
+## mobile OmniLight budget, Engine.max_fps=30 config enforcement, dynamic WALK/RUN
+## obstacle collision, stealth corridor & substation access, and 4-wall containment.
 
 const INDUSTRIAL_WORLD_SCENE_PATH: String = "res://scenes/main/industrial_zone_world.tscn"
 
@@ -20,33 +20,34 @@ const REQUIRED_ZONE_GROUPS: Array[String] = [
 	"ZoneAnchors"
 ]
 
-const REQUIRED_ANCHORS: Array[String] = [
-	"PlayerEntrySpawn",
-	"MainRoadChokepoint",
-	"CentralYardConflictZone",
-	"SoundLureChokePoint",
-	"MachineOutpostPatrolA",
-	"MachineOutpostPatrolB",
-	"SubstationObjectiveGate",
-	"SubstationNorthBreach",
-	"SubstationRearEntrance",
-	"InfectedNestWarehouse",
-	"InfectedEastShoulder",
-	"NorthStealthLaneMid",
-	"SouthStealthLaneMid"
-]
+const EXPECTED_ZONE_ANCHORS: Dictionary = {
+	"PlayerEntrySpawn": Vector3(-22.0, 0.0, 14.0),
+	"MainRoadChokepoint": Vector3(-6.0, 0.0, 13.0),
+	"CentralYardConflictZone": Vector3(1.5, 0.0, 1.0),
+	"SoundLureChokePoint": Vector3(3.5, 0.0, 9.5),
+	"MachineOutpostPatrolA": Vector3(14.5, 0.0, -12.5),
+	"MachineOutpostPatrolB": Vector3(21.5, 0.0, -19.0),
+	"SubstationObjectiveGate": Vector3(11.5, 0.0, -13.5),
+	"SubstationNorthBreach": Vector3(13.7, 0.0, -22.5),
+	"SubstationRearEntrance": Vector3(26.5, 0.0, -5.5),
+	"InfectedNestWarehouse": Vector3(10.0, 0.0, 21.5),
+	"InfectedEastShoulder": Vector3(20.5, 0.0, 15.5),
+	"NorthStealthLaneMid": Vector3(-5.0, 0.0, -24.5),
+	"SouthStealthLaneMid": Vector3(10.0, 0.0, 28.0)
+}
 
 
 static func run_all(tree: SceneTree) -> Array[Dictionary]:
 	var results: Array[Dictionary] = []
 	results.append(_test_industrial_zone_structure_markers_and_lighting(tree))
 	results.append(await _test_industrial_zone_navigation_and_obstacle_collision(tree))
+	results.append(await _test_industrial_zone_stealth_and_substation_access(tree))
 	results.append(await _test_industrial_zone_perimeter_containment_physics(tree))
 	return results
 
 
 static func _test_industrial_zone_structure_markers_and_lighting(tree: SceneTree) -> Dictionary:
-	var test_name: String = "IndustrialZone layout zones, faction anchors, Filmic lighting & Engine.max_fps=30 config enforcement"
+	var test_name: String = "IndustrialZone architecture, ZoneAnchors, Filmic/OmniLight budget & Engine.max_fps=30 enforcement"
 	var tree_root: Window = tree.root if tree != null else null
 	var prev_max_fps: int = Engine.max_fps
 	var prev_root_camera: Camera3D = tree_root.get_camera_3d() if tree_root != null else null
@@ -105,6 +106,33 @@ static func _test_industrial_zone_structure_markers_and_lighting(tree: SceneTree
 		elif env_geo == null:
 			err = "IndustrialZone missing EnvironmentGeometry (industrial_sector_01.tscn)."
 
+		# Verify local OmniLight3D budget for low-end Android Mobile Renderer.
+		if err.is_empty():
+			var omni_nodes: Array[Node] = world.find_children("*", "OmniLight3D", true, false)
+			if omni_nodes.size() > 2:
+				err = "Excessive OmniLight3D count (%d > 2) for mobile budget." % omni_nodes.size()
+			else:
+				for light_node in omni_nodes:
+					var omni: OmniLight3D = light_node as OmniLight3D
+					if omni.shadow_enabled:
+						err = "Local OmniLight3D '%s' must keep shadow_enabled = false for Mali-G71." % str(omni.name)
+						break
+
+		# Verify every MeshInstance3D in the sector + modular props has valid mesh and active material.
+		if err.is_empty():
+			var mesh_nodes: Array[Node] = env_geo.find_children("*", "MeshInstance3D", true, false)
+			if mesh_nodes.size() < 40:
+				err = "Unexpectedly low architectural MeshInstance3D count (%d)." % mesh_nodes.size()
+			else:
+				for node in mesh_nodes:
+					var mi: MeshInstance3D = node as MeshInstance3D
+					if mi.mesh == null:
+						err = "MeshInstance3D '%s' has null mesh." % str(mi.name)
+						break
+					if mi.get_active_material(0) == null:
+						err = "MeshInstance3D '%s' has null active material." % str(mi.name)
+						break
+
 		if err.is_empty():
 			for group_name in REQUIRED_ZONE_GROUPS:
 				if env_geo.get_node_or_null(group_name) == null:
@@ -122,14 +150,20 @@ static func _test_industrial_zone_structure_markers_and_lighting(tree: SceneTree
 				var ground_top_y: float = ground_col.global_position.y + ground_box.size.y * 0.5
 				var anchors_root: Node = env_geo.get_node_or_null("ZoneAnchors")
 
-				for anchor_name in REQUIRED_ANCHORS:
-					var marker: Marker3D = anchors_root.get_node_or_null(anchor_name) as Marker3D
+				for anchor_name in EXPECTED_ZONE_ANCHORS.keys():
+					var expected_pos: Vector3 = EXPECTED_ZONE_ANCHORS[anchor_name] as Vector3
+					var marker: Marker3D = anchors_root.get_node_or_null(str(anchor_name)) as Marker3D
 					if marker == null:
-						err = "Missing ZoneAnchors Marker3D: " + anchor_name
+						err = "Missing ZoneAnchors Marker3D: " + str(anchor_name)
 						break
 					var pos: Vector3 = marker.global_position
 					if absf(pos.x) >= half_x or absf(pos.z) >= half_z or pos.y < ground_top_y - 0.1:
-						err = "Anchor %s outside playable Ground footprint: %s" % [anchor_name, str(pos)]
+						err = "Anchor %s outside playable Ground footprint: %s" % [str(anchor_name), str(pos)]
+						break
+					if pos.distance_to(expected_pos) > 0.05:
+						err = "ZoneAnchor %s drifted from approved coordinates (%s != %s)." % [
+							str(anchor_name), str(pos), str(expected_pos)
+						]
 						break
 
 		if err.is_empty():
@@ -216,7 +250,6 @@ static func _test_industrial_zone_navigation_and_obstacle_collision(tree: SceneT
 			joy_origin = joy_layout["origin"] as Vector2
 			joy_drag_radius = float(joy_layout["drag_radius"])
 
-	# Drive player North (-Z) from PlayerEntrySpawn toward WestCheckpointBooth using dynamic joystick coords.
 	if err.is_empty():
 		var joy_press := InputEventScreenTouch.new()
 		joy_press.index = 0
@@ -241,7 +274,6 @@ static func _test_industrial_zone_navigation_and_obstacle_collision(tree: SceneT
 			err = "IndustrialZone WALK speed out of expected %.2f m/s band: got %.3f." % [expected_walk, walk_speed]
 
 	if err.is_empty():
-		# Tap RUN button via finger 1 while finger 0 keeps holding the joystick.
 		var run_center: Vector2 = controls.run_button.get_global_rect().get_center()
 		var run_press := InputEventScreenTouch.new()
 		run_press.index = 1
@@ -265,7 +297,6 @@ static func _test_industrial_zone_navigation_and_obstacle_collision(tree: SceneT
 			]
 
 	if err.is_empty():
-		# Continue running North into WestCheckpointBooth and assert non-penetration from dynamic collider geometry.
 		for _i in range(60):
 			await tree.physics_frame
 
@@ -281,6 +312,141 @@ static func _test_industrial_zone_navigation_and_obstacle_collision(tree: SceneT
 			]
 		elif not player.is_on_floor():
 			err = "Player lost ground contact after checkpoint collision (y=%.3f)." % player.global_position.y
+
+	if controls != null:
+		controls.reset_all_touches()
+	world.queue_free()
+	await tree.process_frame
+	await tree.process_frame
+
+	if not err.is_empty():
+		return _fail(test_name, err)
+	return _pass(test_name)
+
+
+static func _test_industrial_zone_stealth_and_substation_access(tree: SceneTree) -> Dictionary:
+	var test_name: String = "IndustrialZone stealth corridors & PowerSubstation entrances remain physically unobstructed"
+	var packed: PackedScene = ResourceLoader.load(INDUSTRIAL_WORLD_SCENE_PATH) as PackedScene
+	if packed == null:
+		return _fail(test_name, "Could not load " + INDUSTRIAL_WORLD_SCENE_PATH)
+
+	var raw_inst: Node = packed.instantiate()
+	var world: TestWorld = raw_inst as TestWorld
+	if world == null:
+		if raw_inst != null:
+			raw_inst.free()
+		return _fail(test_name, "Root of industrial_zone_world.tscn must be TestWorld.")
+
+	tree.root.add_child(world)
+	await tree.process_frame
+	for _i in range(3):
+		await tree.physics_frame
+
+	var player: PlayerController = world.player
+	var cam_rig: ThirdPersonCamera = world.third_person_camera
+	var controls: TouchControls = world.touch_controls
+	var err: String = ""
+
+	var joy_origin: Vector2 = Vector2.ZERO
+	var joy_drag_radius: float = 0.0
+	if player == null or cam_rig == null or controls == null:
+		err = "IndustrialZone missing Player, ThirdPersonCamera, or TouchControls."
+	else:
+		var joy_layout: Dictionary = _compute_safe_joystick_touch(controls)
+		if not bool(joy_layout.get("ok", false)):
+			err = str(joy_layout.get("error", "Could not compute safe joystick touch coordinate."))
+		else:
+			joy_origin = joy_layout["origin"] as Vector2
+			joy_drag_radius = float(joy_layout["drag_radius"])
+
+	if err.is_empty():
+		var routes: Array[Dictionary] = [
+			{
+				"label": "NorthStealthCorridorWestToMid",
+				"start": Vector3(-16.0, 0.0, -26.8),
+				"drag": Vector2(joy_drag_radius, 0.0),
+				"frames": 180,
+				"axis": "x",
+				"sign": 1.0,
+				"min_delta": 10.0
+			},
+			{
+				"label": "NorthStealthMidToBreachApproach",
+				"start": Vector3(2.0, 0.0, -26.8),
+				"drag": Vector2(joy_drag_radius, 0.0),
+				"frames": 160,
+				"axis": "x",
+				"sign": 1.0,
+				"min_delta": 9.5
+			},
+			{
+				"label": "SubstationNorthBreachEntry",
+				"start": Vector3(13.7, 0.0, -26.0),
+				"drag": Vector2(0.0, joy_drag_radius),
+				"frames": 90,
+				"axis": "z",
+				"sign": 1.0,
+				"min_delta": 5.0
+			},
+			{
+				"label": "SubstationWestGateEntry",
+				"start": Vector3(8.5, 0.0, -13.5),
+				"drag": Vector2(joy_drag_radius, 0.0),
+				"frames": 90,
+				"axis": "x",
+				"sign": 1.0,
+				"min_delta": 5.0
+			},
+			{
+				"label": "SouthStealthAlleyBypass",
+				"start": Vector3(3.0, 0.0, 28.0),
+				"drag": Vector2(joy_drag_radius, 0.0),
+				"frames": 130,
+				"axis": "x",
+				"sign": 1.0,
+				"min_delta": 7.5
+			}
+		]
+
+		for route in routes:
+			controls.reset_all_touches()
+			controls.set_run_mode(true)
+
+			player.velocity = Vector3.ZERO
+			player.global_position = route["start"] as Vector3
+			cam_rig._target_yaw_rad = 0.0
+			cam_rig._current_yaw_rad = 0.0
+			cam_rig.yaw_pivot.rotation.y = 0.0
+			cam_rig.global_position = player.global_position + Vector3(0.0, 1.45, 0.0)
+			await tree.physics_frame
+
+			var touch_down := InputEventScreenTouch.new()
+			touch_down.index = 0
+			touch_down.pressed = true
+			touch_down.position = joy_origin
+			controls._input(touch_down)
+
+			var touch_drag := InputEventScreenDrag.new()
+			touch_drag.index = 0
+			touch_drag.position = joy_origin + (route["drag"] as Vector2)
+			controls._input(touch_drag)
+
+			for _f in range(int(route["frames"])):
+				await tree.physics_frame
+
+			var start_p: Vector3 = route["start"] as Vector3
+			var end_p: Vector3 = player.global_position
+			var axis: String = str(route["axis"])
+			var dir_sign: float = float(route["sign"])
+			var delta: float = ((end_p.x - start_p.x) if axis == "x" else (end_p.z - start_p.z)) * dir_sign
+			if delta < float(route["min_delta"]):
+				err = "Route '%s' appears obstructed! Traveled %.2f m (expected >= %.2f m, pos=%s)." % [
+					str(route["label"]), delta, float(route["min_delta"]), str(end_p)
+				]
+				break
+			elif not player.is_on_floor():
+				err = "Route '%s' lost ground contact (y=%.2f)." % [str(route["label"]), end_p.y]
+				break
 
 	if controls != null:
 		controls.reset_all_touches()
@@ -342,7 +508,6 @@ static func _test_industrial_zone_perimeter_containment_physics(tree: SceneTree)
 	if err.is_empty() and (north_box == null or south_box == null or west_box == null or east_box == null):
 		err = "All 4 perimeter walls must use valid BoxShape3D colliders."
 
-	# 1. Verify continuous corner-sealed collider span and wall height.
 	var inner_north_z: float = 0.0
 	var inner_south_z: float = 0.0
 	var inner_west_x: float = 0.0
@@ -372,7 +537,6 @@ static func _test_industrial_zone_perimeter_containment_physics(tree: SceneTree)
 		elif ground_min_x > inner_west_x or ground_max_x < inner_east_x or ground_min_z > inner_north_z or ground_max_z < inner_south_z:
 			err = "Ground collider does not extend under the entire enclosed perimeter."
 
-	# 2. Compute safe joystick touch origin dynamically and drive player at RUN speed into ALL 4 perimeter walls.
 	var joy_origin: Vector2 = Vector2.ZERO
 	var joy_drag_radius: float = 0.0
 	if err.is_empty():
@@ -424,7 +588,6 @@ static func _test_industrial_zone_perimeter_containment_physics(tree: SceneTree)
 			controls.reset_all_touches()
 			controls.set_run_mode(true)
 
-			# Reset player and align camera yaw to world -Z so joystick directions map directly to cardinal axes.
 			player.velocity = Vector3.ZERO
 			player.global_position = probe["start"] as Vector3
 			cam_rig._target_yaw_rad = 0.0
@@ -444,7 +607,6 @@ static func _test_industrial_zone_perimeter_containment_physics(tree: SceneTree)
 			touch_drag.position = joy_origin + (probe["drag"] as Vector2)
 			controls._input(touch_drag)
 
-			# 75 frames at 60 Hz = 1.25s at up to 4.6 m/s (> 5m attempted travel across the 3m gap to wall).
 			var hit_wall_during_run: bool = false
 			for _f in range(75):
 				await tree.physics_frame

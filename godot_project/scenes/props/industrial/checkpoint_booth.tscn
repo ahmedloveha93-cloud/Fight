@@ -1,0 +1,121 @@
+[gd_scene load_steps=19 format=3]
+
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_brick_ruin.tres" id="1_brick"]
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_concrete_dark.tres" id="2_conc"]
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_steel_beam.tres" id="3_steel"]
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_glass_tinted.tres" id="4_glass"]
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_hazard_yellow.tres" id="5_hazard"]
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_amber_beacon.tres" id="6_amber"]
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_metal_rust.tres" id="7_rust"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_skirt"]
+material = ExtResource("2_conc")
+size = Vector3(4.15, 0.95, 3.15)
+
+[sub_resource type="BoxMesh" id="BoxMesh_cabin"]
+material = ExtResource("1_brick")
+size = Vector3(3.92, 2.05, 2.95)
+
+[sub_resource type="PrismMesh" id="PrismMesh_roof_slope"]
+material = ExtResource("7_rust")
+left_to_right = 0.0
+size = Vector3(3.7, 0.42, 4.75)
+
+[sub_resource type="BoxMesh" id="BoxMesh_roof_eave"]
+material = ExtResource("2_conc")
+size = Vector3(4.8, 0.24, 3.75)
+
+[sub_resource type="BoxMesh" id="BoxMesh_win_front"]
+material = ExtResource("4_glass")
+size = Vector3(2.85, 0.72, 0.14)
+
+[sub_resource type="BoxMesh" id="BoxMesh_win_side"]
+material = ExtResource("4_glass")
+size = Vector3(0.14, 0.72, 1.65)
+
+[sub_resource type="BoxMesh" id="BoxMesh_mullion"]
+material = ExtResource("3_steel")
+size = Vector3(0.12, 0.78, 3.08)
+
+[sub_resource type="BoxMesh" id="BoxMesh_door"]
+material = ExtResource("3_steel")
+size = Vector3(0.14, 2.1, 1.15)
+
+[sub_resource type="BoxMesh" id="BoxMesh_stripe"]
+material = ExtResource("5_hazard")
+size = Vector3(4.18, 0.14, 3.18)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_lamp_arm"]
+material = ExtResource("3_steel")
+top_radius = 0.06
+bottom_radius = 0.08
+height = 1.15
+radial_segments = 8
+
+[sub_resource type="BoxMesh" id="BoxMesh_lamp_lens"]
+material = ExtResource("6_amber")
+size = Vector3(0.32, 0.14, 0.22)
+
+[node name="CheckpointBoothVisual" type="Node3D"]
+
+[node name="ArmoredSkirt" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.12, 0)
+mesh = SubResource("BoxMesh_skirt")
+
+[node name="GuardCabin" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0)
+mesh = SubResource("BoxMesh_cabin")
+
+[node name="RoofFascia" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.48, 0)
+mesh = SubResource("BoxMesh_roof_eave")
+
+[node name="SlopedRoofCap" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 1.81, 0)
+cast_shadow = 0
+mesh = SubResource("PrismMesh_roof_slope")
+
+[node name="ObservationSlitSouth" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 1.44)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_win_front")
+
+[node name="ObservationSlitNorth" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, -1.44)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_win_front")
+
+[node name="ObservationSlitEast" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.94, 0.55, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_win_side")
+
+[node name="WindowBarLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 0.55, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_mullion")
+
+[node name="WindowBarRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 0.55, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_mullion")
+
+[node name="SecurityDoorWest" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.96, -0.5, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_door")
+
+[node name="BaseHazardBand" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.72, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_stripe")
+
+[node name="CornerLampPost" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.85, 2.05, 1.35)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_lamp_arm")
+
+[node name="CheckpointLampLens" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.85, 2.6, 1.48)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_lamp_lens")

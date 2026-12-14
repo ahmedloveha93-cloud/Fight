@@ -1,0 +1,104 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_concrete_dark.tres" id="1_conc"]
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_steel_beam.tres" id="2_steel"]
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_metal_rust.tres" id="3_rust"]
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_hazard_yellow.tres" id="4_hazard"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_plinth"]
+material = ExtResource("1_conc")
+size = Vector3(3.4, 0.36, 1.25)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_header"]
+material = ExtResource("2_steel")
+top_radius = 0.38
+bottom_radius = 0.38
+height = 2.65
+radial_segments = 14
+
+[sub_resource type="SphereMesh" id="SphereMesh_endcap"]
+material = ExtResource("3_rust")
+radius = 0.38
+height = 0.76
+radial_segments = 12
+rings = 6
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_riser"]
+material = ExtResource("3_rust")
+top_radius = 0.14
+bottom_radius = 0.14
+height = 0.88
+radial_segments = 10
+
+[sub_resource type="TorusMesh" id="TorusMesh_flange"]
+material = ExtResource("2_steel")
+inner_radius = 0.15
+outer_radius = 0.24
+rings = 10
+ring_segments = 6
+
+[sub_resource type="TorusMesh" id="TorusMesh_handwheel"]
+material = ExtResource("4_hazard")
+inner_radius = 0.14
+outer_radius = 0.21
+rings = 12
+ring_segments = 6
+
+[sub_resource type="BoxMesh" id="BoxMesh_gauge"]
+material = ExtResource("4_hazard")
+size = Vector3(0.42, 0.42, 0.18)
+
+[node name="ValveManifoldSkidVisual" type="Node3D"]
+
+[node name="ConcretePlinth" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.52, 0)
+mesh = SubResource("BoxMesh_plinth")
+
+[node name="HeaderDrum" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, -1, 0, 1, 0, 0, 0, 0, 1, 0, 0.05, 0)
+mesh = SubResource("CylinderMesh_header")
+
+[node name="CapLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.32, 0.05, 0)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_endcap")
+
+[node name="CapRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.32, 0.05, 0)
+cast_shadow = 0
+mesh = SubResource("SphereMesh_endcap")
+
+[node name="RiserLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.36, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_riser")
+
+[node name="RiserRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.36, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_riser")
+
+[node name="FlangeLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.56, 0)
+cast_shadow = 0
+mesh = SubResource("TorusMesh_flange")
+
+[node name="FlangeRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.56, 0)
+cast_shadow = 0
+mesh = SubResource("TorusMesh_flange")
+
+[node name="ValveWheelLeft" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.78, 0.78, 0)
+cast_shadow = 0
+mesh = SubResource("TorusMesh_handwheel")
+
+[node name="ValveWheelRight" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.78, 0.78, 0)
+cast_shadow = 0
+mesh = SubResource("TorusMesh_handwheel")
+
+[node name="GaugePanel" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.35, 0.36)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_gauge")

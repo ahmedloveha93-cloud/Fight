@@ -1,0 +1,119 @@
+[gd_scene load_steps=19 format=3]
+
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_concrete_weathered.tres" id="1_conc"]
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_concrete_dark.tres" id="2_conc_dark"]
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_steel_beam.tres" id="3_steel"]
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_metal_dark.tres" id="4_dark"]
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_metal_rust.tres" id="5_rust"]
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_facility_beacon.tres" id="6_beacon"]
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_hazard_yellow.tres" id="7_hazard"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_plinth"]
+material = ExtResource("2_conc_dark")
+size = Vector3(4.95, 0.42, 3.95)
+
+[sub_resource type="BoxMesh" id="BoxMesh_body"]
+material = ExtResource("1_conc")
+size = Vector3(4.75, 2.95, 3.75)
+
+[sub_resource type="BoxMesh" id="BoxMesh_penthouse"]
+material = ExtResource("2_conc_dark")
+size = Vector3(3.1, 0.85, 2.4)
+
+[sub_resource type="PrismMesh" id="PrismMesh_cornice"]
+material = ExtResource("3_steel")
+left_to_right = 0.0
+size = Vector3(0.45, 0.36, 4.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_door_frame"]
+material = ExtResource("3_steel")
+size = Vector3(0.24, 2.35, 1.55)
+
+[sub_resource type="BoxMesh" id="BoxMesh_door_leaf"]
+material = ExtResource("4_dark")
+size = Vector3(0.16, 2.15, 1.28)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vent"]
+material = ExtResource("4_dark")
+size = Vector3(0.18, 0.65, 1.05)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_fan"]
+material = ExtResource("5_rust")
+top_radius = 0.52
+bottom_radius = 0.58
+height = 0.65
+radial_segments = 14
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pipe"]
+material = ExtResource("3_steel")
+top_radius = 0.14
+bottom_radius = 0.14
+height = 3.2
+radial_segments = 10
+
+[sub_resource type="BoxMesh" id="BoxMesh_beacon"]
+material = ExtResource("6_beacon")
+size = Vector3(0.16, 0.18, 1.55)
+
+[sub_resource type="BoxMesh" id="BoxMesh_warning"]
+material = ExtResource("7_hazard")
+size = Vector3(0.2, 0.14, 1.65)
+
+[node name="SubstationControlBunkerVisual" type="Node3D"]
+
+[node name="BasePlinth" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.58, 0)
+mesh = SubResource("BoxMesh_plinth")
+
+[node name="MainBlock" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.05, 0)
+mesh = SubResource("BoxMesh_body")
+
+[node name="UpperPenthouse" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.45, 1.82, 0)
+mesh = SubResource("BoxMesh_penthouse")
+
+[node name="WestFasciaSlope" type="MeshInstance3D" parent="."]
+transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -2.52, 1.48, 0)
+cast_shadow = 0
+mesh = SubResource("PrismMesh_cornice")
+
+[node name="EastFasciaSlope" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.52, 1.48, 0)
+cast_shadow = 0
+mesh = SubResource("PrismMesh_cornice")
+
+[node name="BlastDoorFrame" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.42, -0.45, 0.55)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_door_frame")
+
+[node name="BlastDoorLeaf" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.48, -0.5, 0.55)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_door_leaf")
+
+[node name="VentLouverWest" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.42, 0.3, -1.05)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_vent")
+
+[node name="RooftopExhaustFan" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.05, 1.72, -0.85)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_fan")
+
+[node name="VerticalConduitPipe" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.42, 0.15, -1.72)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pipe")
+
+[node name="GateStatusBeacon" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.44, 0.98, 0.55)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_beacon")
+
+[node name="DoorHazardHeader" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.43, 0.78, 0.55)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_warning")

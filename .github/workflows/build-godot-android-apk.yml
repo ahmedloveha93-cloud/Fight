@@ -91,6 +91,21 @@ jobs:
             godot_project/scenes/main/test_world.tscn \
             godot_project/scenes/main/industrial_zone_world.tscn \
             godot_project/scenes/world/industrial_sector_01.tscn \
+            godot_project/scenes/props/industrial/checkpoint_booth.tscn \
+            godot_project/scenes/props/industrial/concrete_rubble_pile.tscn \
+            godot_project/scenes/props/industrial/floodlight_tower.tscn \
+            godot_project/scenes/props/industrial/industrial_drum_pallet.tscn \
+            godot_project/scenes/props/industrial/jersey_barrier.tscn \
+            godot_project/scenes/props/industrial/military_truck.tscn \
+            godot_project/scenes/props/industrial/north_pump_house.tscn \
+            godot_project/scenes/props/industrial/pipe_silo_cluster.tscn \
+            godot_project/scenes/props/industrial/shipping_container_olive.tscn \
+            godot_project/scenes/props/industrial/shipping_container_teal.tscn \
+            godot_project/scenes/props/industrial/substation_control_bunker.tscn \
+            godot_project/scenes/props/industrial/substation_transformer.tscn \
+            godot_project/scenes/props/industrial/valve_manifold_skid.tscn \
+            godot_project/scenes/props/industrial/warehouse_truss_roof.tscn \
+            godot_project/scenes/props/industrial/wrecked_sedan.tscn \
             godot_project/scenes/player/player.tscn \
             godot_project/scenes/camera/third_person_camera.tscn \
             godot_project/scenes/ui/touch_controls.tscn \

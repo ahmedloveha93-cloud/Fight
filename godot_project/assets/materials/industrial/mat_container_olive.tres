@@ -1,6 +1,10 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="StandardMaterial3D" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/industrial/tex_metal_rust_grunge.tres" id="1_grunge"]
 
 [resource]
-albedo_color = Color(0.26, 0.31, 0.23, 1)
-metallic = 0.2
-roughness = 0.76
+albedo_color = Color(0.29, 0.33, 0.24, 1)
+albedo_texture = ExtResource("1_grunge")
+metallic = 0.24
+roughness = 0.74
+uv1_scale = Vector3(2, 2, 2)

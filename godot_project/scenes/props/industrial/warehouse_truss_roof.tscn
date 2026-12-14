@@ -1,0 +1,72 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_metal_rust.tres" id="1_rust"]
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_steel_beam.tres" id="2_steel"]
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_container_teal.tres" id="3_teal"]
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_hazard_yellow.tres" id="4_hazard"]
+
+[sub_resource type="PrismMesh" id="PrismMesh_gable_east"]
+material = ExtResource("1_rust")
+left_to_right = 0.5
+size = Vector3(7.6, 1.35, 9.2)
+
+[sub_resource type="PrismMesh" id="PrismMesh_gable_broken"]
+material = ExtResource("3_teal")
+left_to_right = 0.5
+size = Vector3(7.6, 1.35, 6.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_girder"]
+material = ExtResource("2_steel")
+size = Vector3(0.28, 0.34, 7.6)
+
+[sub_resource type="BoxMesh" id="BoxMesh_purlin"]
+material = ExtResource("2_steel")
+size = Vector3(15.8, 0.18, 0.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_shutter_lintel"]
+material = ExtResource("4_hazard")
+size = Vector3(8.2, 0.32, 0.45)
+
+[sub_resource type="BoxMesh" id="BoxMesh_gutter"]
+material = ExtResource("2_steel")
+size = Vector3(15.6, 0.22, 0.28)
+
+[node name="WarehouseTrussRoofVisual" type="Node3D"]
+
+[node name="RoofDeckEastIntact" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 3.3, 4.45, 0)
+mesh = SubResource("PrismMesh_gable_east")
+
+[node name="RoofDeckWestCollapsed" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.087156, 0.173648, 0.980971, -0.015134, 0.984808, -0.172987, -0.99608, 0, 0.088496, -4.4, 4.15, 0.15)
+mesh = SubResource("PrismMesh_gable_broken")
+
+[node name="TrussGirderWest" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 3.75, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_girder")
+
+[node name="TrussGirderCenter" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.75, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_girder")
+
+[node name="TrussGirderEast" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.5, 3.75, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_girder")
+
+[node name="RidgePurlinBeam" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.95, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_purlin")
+
+[node name="LoadingBayHeaderBeam" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.45, -3.5)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_shutter_lintel")
+
+[node name="FrontEaveGutter" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.82, -3.75)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_gutter")

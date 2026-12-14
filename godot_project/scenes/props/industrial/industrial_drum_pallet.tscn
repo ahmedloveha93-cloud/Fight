@@ -1,0 +1,76 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_metal_rust.tres" id="1_rust"]
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_container_olive.tres" id="2_olive"]
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_steel_beam.tres" id="3_steel"]
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_hazard_yellow.tres" id="4_hazard"]
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_concrete_dark.tres" id="5_conc"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_pallet"]
+material = ExtResource("5_conc")
+size = Vector3(1.95, 0.16, 1.95)
+
+[sub_resource type="BoxMesh" id="BoxMesh_crate"]
+material = ExtResource("2_olive")
+size = Vector3(1.05, 0.95, 1.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_crate_small"]
+material = ExtResource("2_olive")
+size = Vector3(0.6, 0.52, 0.6)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_drum"]
+material = ExtResource("1_rust")
+top_radius = 0.3
+bottom_radius = 0.3
+height = 0.92
+radial_segments = 12
+
+[sub_resource type="TorusMesh" id="TorusMesh_drum_rib"]
+material = ExtResource("3_steel")
+inner_radius = 0.28
+outer_radius = 0.32
+rings = 12
+ring_segments = 6
+
+[sub_resource type="BoxMesh" id="BoxMesh_strap"]
+material = ExtResource("4_hazard")
+size = Vector3(1.08, 0.12, 1.08)
+
+[node name="IndustrialDrumPalletVisual" type="Node3D"]
+
+[node name="PalletDeck" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.67, 0)
+mesh = SubResource("BoxMesh_pallet")
+
+[node name="SupplyCrateMain" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.984808, 0, 0.173648, 0, 1, 0, -0.173648, 0, 0.984808, -0.35, -0.12, -0.32)
+mesh = SubResource("BoxMesh_crate")
+
+[node name="CrateHazardBand" type="MeshInstance3D" parent="SupplyCrateMain"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.28, 0)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_strap")
+
+[node name="SteelDrumA" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.52, -0.13, 0.38)
+mesh = SubResource("CylinderMesh_drum")
+
+[node name="RibA" type="MeshInstance3D" parent="SteelDrumA"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0)
+cast_shadow = 0
+mesh = SubResource("TorusMesh_drum_rib")
+
+[node name="SteelDrumB" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.52, -0.13, -0.38)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_drum")
+
+[node name="RibB" type="MeshInstance3D" parent="SteelDrumB"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.18, 0)
+cast_shadow = 0
+mesh = SubResource("TorusMesh_drum_rib")
+
+[node name="TopCrateSmall" type="MeshInstance3D" parent="."]
+transform = Transform3D(0.906308, 0, -0.422618, 0, 1, 0, 0.422618, 0, 0.906308, -0.38, 0.615, -0.3)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_crate_small")

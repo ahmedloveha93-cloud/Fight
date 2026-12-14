@@ -1,0 +1,103 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_concrete_dark.tres" id="1_conc"]
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_steel_beam.tres" id="2_steel"]
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_metal_rust.tres" id="3_rust"]
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_hazard_yellow.tres" id="4_hazard"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_pad"]
+material = ExtResource("1_conc")
+size = Vector3(2.45, 0.28, 2.45)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_leg"]
+material = ExtResource("2_steel")
+top_radius = 0.11
+bottom_radius = 0.14
+height = 1.05
+radial_segments = 8
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_silo"]
+material = ExtResource("3_rust")
+top_radius = 0.92
+bottom_radius = 0.92
+height = 2.6
+radial_segments = 16
+
+[sub_resource type="SphereMesh" id="SphereMesh_dome"]
+material = ExtResource("2_steel")
+radius = 0.92
+height = 1.1
+radial_segments = 16
+rings = 8
+
+[sub_resource type="TorusMesh" id="TorusMesh_ring"]
+material = ExtResource("2_steel")
+inner_radius = 0.88
+outer_radius = 0.99
+rings = 16
+ring_segments = 6
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pipe"]
+material = ExtResource("2_steel")
+top_radius = 0.15
+bottom_radius = 0.15
+height = 3.1
+radial_segments = 10
+
+[sub_resource type="BoxMesh" id="BoxMesh_band"]
+material = ExtResource("4_hazard")
+size = Vector3(1.9, 0.16, 0.22)
+
+[node name="PipeSiloClusterVisual" type="Node3D"]
+
+[node name="ConcreteFooting" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.06, 0)
+mesh = SubResource("BoxMesh_pad")
+
+[node name="LegNW" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.68, -0.52, -0.68)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_leg")
+
+[node name="LegNE" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.68, -0.52, -0.68)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_leg")
+
+[node name="LegSW" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.68, -0.52, 0.68)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_leg")
+
+[node name="LegSE" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.68, -0.52, 0.68)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_leg")
+
+[node name="PressureTank" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.05, 0)
+mesh = SubResource("CylinderMesh_silo")
+
+[node name="TankDomeCap" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.35, 0)
+mesh = SubResource("SphereMesh_dome")
+
+[node name="FlangeLower" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.15, 0)
+cast_shadow = 0
+mesh = SubResource("TorusMesh_ring")
+
+[node name="FlangeUpper" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.15, 0)
+cast_shadow = 0
+mesh = SubResource("TorusMesh_ring")
+
+[node name="RiserPipe" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.04, 0.65, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pipe")
+
+[node name="HazardCollar" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.9, 0.86)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_band")

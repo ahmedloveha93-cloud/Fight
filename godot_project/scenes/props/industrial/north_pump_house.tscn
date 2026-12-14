@@ -1,0 +1,101 @@
+[gd_scene load_steps=15 format=3]
+
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_brick_ruin.tres" id="1_brick"]
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_concrete_dark.tres" id="2_conc"]
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_metal_rust.tres" id="3_rust"]
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_steel_beam.tres" id="4_steel"]
+[ext_resource type="Material" path="res://assets/materials/industrial/mat_hazard_yellow.tres" id="5_hazard"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_plinth"]
+material = ExtResource("2_conc")
+size = Vector3(6.2, 0.36, 5.2)
+
+[sub_resource type="BoxMesh" id="BoxMesh_walls"]
+material = ExtResource("1_brick")
+size = Vector3(5.85, 2.75, 4.85)
+
+[sub_resource type="PrismMesh" id="PrismMesh_gable"]
+material = ExtResource("3_rust")
+left_to_right = 0.5
+size = Vector3(5.3, 0.95, 6.25)
+
+[sub_resource type="BoxMesh" id="BoxMesh_door"]
+material = ExtResource("4_steel")
+size = Vector3(1.25, 2.15, 0.16)
+
+[sub_resource type="BoxMesh" id="BoxMesh_vent"]
+material = ExtResource("2_conc")
+size = Vector3(1.5, 0.65, 0.16)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_tank"]
+material = ExtResource("4_steel")
+top_radius = 0.48
+bottom_radius = 0.48
+height = 2.1
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_chimney"]
+material = ExtResource("3_rust")
+top_radius = 0.22
+bottom_radius = 0.26
+height = 1.65
+radial_segments = 10
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_pipe"]
+material = ExtResource("4_steel")
+top_radius = 0.14
+bottom_radius = 0.14
+height = 2.4
+radial_segments = 10
+
+[sub_resource type="BoxMesh" id="BoxMesh_warning"]
+material = ExtResource("5_hazard")
+size = Vector3(1.35, 0.14, 0.18)
+
+[node name="NorthPumpHouseVisual" type="Node3D"]
+
+[node name="ConcretePad" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.52, 0)
+mesh = SubResource("BoxMesh_plinth")
+
+[node name="BrickHull" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.02, 0)
+mesh = SubResource("BoxMesh_walls")
+
+[node name="PitchedMetalRoof" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, 1, 0, 1, 0, -1, 0, 0, 0, 1.86, 0)
+mesh = SubResource("PrismMesh_gable")
+
+[node name="SteelDoorSouth" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.25, -0.32, 2.44)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_door")
+
+[node name="DoorHazardHeader" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.25, 0.84, 2.45)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_warning")
+
+[node name="IntakeLouverSouth" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.35, 0.35, 2.44)
+cast_shadow = 0
+mesh = SubResource("BoxMesh_vent")
+
+[node name="CoolantTankEastA" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.55, -0.35, -1.1)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_tank")
+
+[node name="CoolantTankEastB" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.55, -0.35, 0.25)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_tank")
+
+[node name="ExhaustStack" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.85, 2.35, -1.15)
+mesh = SubResource("CylinderMesh_chimney")
+
+[node name="SidePipeVertical" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.65, 0.15, 1.45)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_pipe")

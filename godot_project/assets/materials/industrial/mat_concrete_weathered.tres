@@ -1,5 +1,13 @@
-[gd_resource type="StandardMaterial3D" format=3]
+[gd_resource type="StandardMaterial3D" load_steps=3 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/industrial/tex_concrete_grunge.tres" id="1_grunge"]
+[ext_resource type="Texture2D" path="res://assets/textures/industrial/tex_concrete_normal.tres" id="2_normal"]
 
 [resource]
-albedo_color = Color(0.39, 0.38, 0.35, 1)
+albedo_color = Color(0.41, 0.4, 0.37, 1)
+albedo_texture = ExtResource("1_grunge")
 roughness = 0.92
+normal_enabled = true
+normal_scale = 0.55
+normal_texture = ExtResource("2_normal")
+uv1_scale = Vector3(2.5, 2.5, 2.5)
