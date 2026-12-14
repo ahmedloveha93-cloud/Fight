@@ -27,34 +27,24 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Configure Android SDK (platform-tools, API 34, Build-Tools 34.0.0)
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
+
+      - name: Install Android SDK API 34 and Build-Tools 34.0.0
         run: |
-          SDK_ROOT="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          echo "ANDROID_HOME=${SDK_ROOT}" >> "$GITHUB_ENV"
-          echo "ANDROID_SDK_ROOT=${SDK_ROOT}" >> "$GITHUB_ENV"
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-34" "build-tools;34.0.0"
 
-          SDKMANAGER="${SDK_ROOT}/cmdline-tools/latest/bin/sdkmanager"
-          if [ ! -x "$SDKMANAGER" ]; then
-            SDKMANAGER="$(command -v sdkmanager)"
-          fi
-          echo "Using sdkmanager: ${SDKMANAGER}"
-
-          yes | "$SDKMANAGER" --licenses > /dev/null || true
-
-          PACKAGES_TO_INSTALL=""
-          [ -d "${SDK_ROOT}/platform-tools" ] || PACKAGES_TO_INSTALL="${PACKAGES_TO_INSTALL} platform-tools"
-          [ -d "${SDK_ROOT}/platforms/android-34" ] || PACKAGES_TO_INSTALL="${PACKAGES_TO_INSTALL} platforms;android-34"
-          [ -d "${SDK_ROOT}/build-tools/34.0.0" ] || PACKAGES_TO_INSTALL="${PACKAGES_TO_INSTALL} build-tools;34.0.0"
-
-          if [ -n "$PACKAGES_TO_INSTALL" ]; then
-            "$SDKMANAGER" --install $PACKAGES_TO_INSTALL
-          else
-            echo "Required Android SDK packages are already installed."
-          fi
-
-          test -d "${SDK_ROOT}/platform-tools"
-          test -d "${SDK_ROOT}/platforms/android-34"
-          test -x "${SDK_ROOT}/build-tools/34.0.0/apksigner"
+      - name: Verify Android SDK Packages
+        run: |
+          echo "ANDROID_HOME=${ANDROID_HOME}"
+          test -d "${ANDROID_HOME}/platform-tools"
+          test -d "${ANDROID_HOME}/platforms/android-34"
+          test -d "${ANDROID_HOME}/build-tools/34.0.0"
+          test -x "${ANDROID_HOME}/build-tools/34.0.0/apksigner"
+          echo "Verified platform-tools, platforms;android-34, and build-tools;34.0.0."
 
       - name: Install Godot 4.3-stable and Export Templates
         run: |
