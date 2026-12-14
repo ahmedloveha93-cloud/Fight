@@ -174,13 +174,26 @@ static func _test_walk_run_mode_buttons_and_3finger_multitouch(tree_root: Window
 			var walk_rect: Rect2 = walk_btn.get_global_rect()
 			var run_rect: Rect2 = run_btn.get_global_rect()
 			var split_x: float = tree_root.get_visible_rect().size.x * controls.split_screen_ratio
+			var joystick: VirtualJoystick = controls.virtual_joystick
+			var joy_rect: Rect2 = joystick.get_global_rect() if joystick != null else Rect2()
+			var joy_resting_center_y: float = joy_rect.position.y + joy_rect.size.y - (joystick.max_radius + 48.0) if joystick != null else 0.0
+			var joy_ring_top_y: float = joy_resting_center_y - joystick.max_radius if joystick != null else 0.0
+			var joy_max_knob_top_y: float = joy_ring_top_y - joystick.knob_radius if joystick != null else 0.0
 
-			if walk_rect.size.x < 48.0 or walk_rect.size.y < 48.0 or run_rect.size.x < 48.0 or run_rect.size.y < 48.0:
+			if joystick == null:
+				err = "Missing VirtualJoystick inside TouchControls."
+			elif walk_rect.size.x < 48.0 or walk_rect.size.y < 48.0 or run_rect.size.x < 48.0 or run_rect.size.y < 48.0:
 				err = "WALK/RUN touch targets smaller than 48px (walk=%s, run=%s)." % [str(walk_rect.size), str(run_rect.size)]
 			elif walk_rect.end.x >= split_x or run_rect.end.x >= split_x:
 				err = "WALK/RUN buttons intrude into right-half camera area (split_x=%s)." % str(split_x)
-			elif walk_rect.end.y > 492.0 or run_rect.end.y > 492.0:
-				err = "WALK/RUN buttons overlap resting joystick area (end.y=%s, %s)." % [str(walk_rect.end.y), str(run_rect.end.y)]
+			elif walk_rect.end.y > joy_ring_top_y - 24.0 or run_rect.end.y > joy_ring_top_y - 24.0:
+				err = "WALK/RUN buttons overlap resting joystick ring (end.y=%s, %s; ring_top=%s)." % [
+					str(walk_rect.end.y), str(run_rect.end.y), str(joy_ring_top_y)
+				]
+			elif walk_rect.end.y > joy_max_knob_top_y - 12.0 or run_rect.end.y > joy_max_knob_top_y - 12.0:
+				err = "WALK/RUN buttons overlap full upward joystick knob area (end.y=%s, %s; knob_top=%s)." % [
+					str(walk_rect.end.y), str(run_rect.end.y), str(joy_max_knob_top_y)
+				]
 			elif controls.is_run_mode_active():
 				err = "TouchControls must initialize in WALK mode."
 

@@ -60,7 +60,7 @@ func _run_suite_async() -> void:
 	# 2. Runner Reliability, Performance Config & Core Unit Tests
 	results.append_array(TestRunnerReliabilityScript.run_all())
 	results.append_array(TestPerformanceSettingsScript.run_all(root))
-	results.append_array(TestPlayerConfigScript.run_all())
+	results.append_array(TestPlayerConfigScript.run_all(root))
 	results.append_array(TestCameraRigScript.run_all(root))
 	results.append_array(TestTouchMultitouchScript.run_all(root))
 
