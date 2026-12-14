@@ -15,6 +15,7 @@ config/description="Phase 1 foundation for a 3D third-person survival game targe
 run/main_scene="res://scenes/debug/diagnostic_loader.tscn"
 config/features=PackedStringArray("4.3", "Mobile")
 config/icon="res://icon.svg"
+run/max_fps=30
 
 [display]
 
@@ -67,6 +68,8 @@ pointing/emulate_mouse_from_touch=false
 renderer/rendering_method="mobile"
 renderer/rendering_method.mobile="mobile"
 textures/vram_compression/import_etc2_astc=true
+scaling_3d/mode=0
+scaling_3d/scale=0.75
 anti_aliasing/quality/msaa_3d=0
 lights_and_shadows/directional_shadow/size=1024
 lights_and_shadows/directional_shadow/soft_shadow_filter_quality=0

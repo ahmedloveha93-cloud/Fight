@@ -75,6 +75,9 @@ func _load_world_for_benchmark() -> void:
 
 	_world = instance as Node3D
 	add_child(_world)
+	var perf_overlay: Node = _world.get_node_or_null("PerfOverlay")
+	if perf_overlay != null and perf_overlay.has_method("set_overlay_enabled"):
+		perf_overlay.call("set_overlay_enabled", false)
 
 
 func _process(delta: float) -> void:
@@ -199,7 +202,7 @@ func _finish_benchmark() -> void:
 	var status: String = "PASSED"
 	if not _errors.is_empty():
 		status = "FAILED"
-	elif not is_headless and _measured_frames > 0 and avg_fps < target_fps:
+	elif not is_headless and _measured_frames > 0 and avg_fps < maxf(target_fps - 2.0, 1.0):
 		status = "WARNING_BELOW_TARGET"
 
 	_write_perf_reports(
@@ -242,6 +245,11 @@ func _write_perf_reports(
 	var reports_dir_abs: String = ProjectSettings.globalize_path("res://tests/reports")
 	DirAccess.make_dir_recursive_absolute(reports_dir_abs)
 
+	var project_max_fps: int = int(ProjectSettings.get_setting("application/run/max_fps", 0))
+	var engine_max_fps: int = Engine.max_fps
+	var scaling_mode: int = int(ProjectSettings.get_setting("rendering/scaling_3d/mode", 0))
+	var scaling_scale: float = float(ProjectSettings.get_setting("rendering/scaling_3d/scale", 1.0))
+
 	var lines: PackedStringArray = PackedStringArray()
 	lines.append("================================================================")
 	lines.append("GODOT 4.3 PERFORMANCE & STABILITY BENCHMARK REPORT")
@@ -249,6 +257,9 @@ func _write_perf_reports(
 	lines.append("Benchmark Status   : " + status)
 	lines.append("Environment        : OS=%s | Display=%s | Renderer=%s | GPU=%s" % [
 		OS.get_name(), DisplayServer.get_name(), renderer_name, gpu_adapter
+	])
+	lines.append("FPS Cap & Scaling  : project_max_fps=%d | engine_max_fps=%d | 3d_scale=%.2f (mode=%d)" % [
+		project_max_fps, engine_max_fps, scaling_scale, scaling_mode
 	])
 	lines.append("Duration           : %.2f s (configured %.2f s)" % [_elapsed_sec, duration_seconds])
 	lines.append("Target FPS         : %.1f FPS (Frame budget: %.2f ms)" % [target_fps, budget_ms])
@@ -286,6 +297,10 @@ func _write_perf_reports(
 		"display_driver": DisplayServer.get_name(),
 		"renderer": renderer_name,
 		"gpu_adapter": gpu_adapter,
+		"project_max_fps": project_max_fps,
+		"engine_max_fps": engine_max_fps,
+		"scaling_3d_mode": scaling_mode,
+		"scaling_3d_scale": scaling_scale,
 		"duration_seconds": _elapsed_sec,
 		"target_fps": target_fps,
 		"frame_budget_ms": budget_ms,

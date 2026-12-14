@@ -9,6 +9,10 @@ extends Node3D
 
 
 func _ready() -> void:
+	var configured_max_fps: int = int(ProjectSettings.get_setting("application/run/max_fps", 30))
+	if configured_max_fps > 0 and Engine.max_fps != configured_max_fps:
+		Engine.max_fps = configured_max_fps
+
 	if player != null and third_person_camera != null:
 		player.set_camera_node(third_person_camera)
 		third_person_camera.set_follow_target(player.get_camera_target())

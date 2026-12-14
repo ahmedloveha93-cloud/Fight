@@ -10,6 +10,7 @@ const MAX_TIMEOUT_SECONDS: float = 60.0
 
 const EvaluatorScript = preload("res://tests/runner_evaluator.gd")
 const TestRunnerReliabilityScript = preload("res://tests/unit/test_runner_reliability.gd")
+const TestPerformanceSettingsScript = preload("res://tests/unit/test_performance_settings.gd")
 const TestPlayerConfigScript = preload("res://tests/unit/test_player_config.gd")
 const TestCameraRigScript = preload("res://tests/unit/test_camera_rig.gd")
 const TestTouchMultitouchScript = preload("res://tests/unit/test_touch_multitouch.gd")
@@ -56,8 +57,9 @@ func _run_suite_async() -> void:
 	results.append_array(_check_core_project_resources())
 	results.append(_check_scene_meshes_and_materials())
 
-	# 2. Runner Reliability Negative Tests & Core Unit Tests
+	# 2. Runner Reliability, Performance Config & Core Unit Tests
 	results.append_array(TestRunnerReliabilityScript.run_all())
+	results.append_array(TestPerformanceSettingsScript.run_all(root))
 	results.append_array(TestPlayerConfigScript.run_all())
 	results.append_array(TestCameraRigScript.run_all(root))
 	results.append_array(TestTouchMultitouchScript.run_all(root))
@@ -82,6 +84,7 @@ func _check_core_project_resources() -> Array[Dictionary]:
 	var checks: Array[Dictionary] = []
 	var required_resources: Array[String] = [
 		"res://scenes/debug/diagnostic_loader.tscn",
+		"res://scenes/debug/perf_overlay.tscn",
 		"res://scenes/main/test_world.tscn",
 		"res://scenes/player/player.tscn",
 		"res://scenes/camera/third_person_camera.tscn",
@@ -91,7 +94,8 @@ func _check_core_project_resources() -> Array[Dictionary]:
 		"res://scripts/ui/touch_controls.gd",
 		"res://scripts/ui/virtual_joystick.gd",
 		"res://scripts/main/test_world.gd",
-		"res://scripts/debug/diagnostic_loader.gd"
+		"res://scripts/debug/diagnostic_loader.gd",
+		"res://scripts/debug/perf_overlay.gd"
 	]
 
 	var missing: PackedStringArray = PackedStringArray()

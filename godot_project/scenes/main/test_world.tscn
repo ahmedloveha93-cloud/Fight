@@ -1,9 +1,10 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://scripts/main/test_world.gd" id="1_test_world"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="2_player"]
 [ext_resource type="PackedScene" path="res://scenes/camera/third_person_camera.tscn" id="3_camera"]
 [ext_resource type="PackedScene" path="res://scenes/ui/touch_controls.tscn" id="4_touch_controls"]
+[ext_resource type="PackedScene" path="res://scenes/debug/perf_overlay.tscn" id="5_perf_overlay"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_env"]
 sky_top_color = Color(0.28, 0.36, 0.46, 1)
@@ -17,8 +18,11 @@ sky_material = SubResource("ProceduralSkyMaterial_env")
 [sub_resource type="Environment" id="Environment_world"]
 background_mode = 2
 sky = SubResource("Sky_env")
-ambient_light_source = 3
-tonemap_mode = 2
+ambient_light_source = 2
+ambient_light_color = Color(0.46, 0.5, 0.56, 1)
+ambient_light_energy = 0.85
+reflected_light_source = 1
+tonemap_mode = 0
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ground"]
 albedo_color = Color(0.26, 0.29, 0.32, 1)
@@ -65,6 +69,8 @@ environment = SubResource("Environment_world")
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 transform = Transform3D(0.866025, -0.353553, 0.353553, 0, 0.707107, 0.707107, -0.5, -0.612372, 0.612372, 0, 12, 0)
 shadow_enabled = true
+directional_shadow_mode = 0
+directional_shadow_max_distance = 35.0
 
 [node name="EnvironmentGeometry" type="Node3D" parent="."]
 
@@ -163,3 +169,5 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
 
 [node name="TouchControls" parent="." instance=ExtResource("4_touch_controls")]
+
+[node name="PerfOverlay" parent="." instance=ExtResource("5_perf_overlay")]

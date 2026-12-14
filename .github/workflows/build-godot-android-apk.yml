@@ -87,13 +87,16 @@ jobs:
             godot_project/project.godot \
             godot_project/export_presets.cfg \
             godot_project/scenes/debug/diagnostic_loader.tscn \
+            godot_project/scenes/debug/perf_overlay.tscn \
             godot_project/scenes/main/test_world.tscn \
             godot_project/scenes/player/player.tscn \
             godot_project/scenes/camera/third_person_camera.tscn \
             godot_project/scenes/ui/touch_controls.tscn \
+            godot_project/scripts/debug/perf_overlay.gd \
             godot_project/tests/run_tests.gd \
             godot_project/tests/runner_evaluator.gd \
             godot_project/tests/unit/test_runner_reliability.gd \
+            godot_project/tests/unit/test_performance_settings.gd \
             godot_project/tests/unit/test_player_config.gd \
             godot_project/tests/unit/test_camera_rig.gd \
             godot_project/tests/unit/test_touch_multitouch.gd \
@@ -214,10 +217,16 @@ jobs:
 
           with open("godot_project/tests/reports/perf_report.json", "r", encoding="utf-8") as f:
               perf = json.load(f)
-          if perf.get("status") != "PASSED" or perf.get("errors") or perf.get("measured_frames", 0) <= 0:
+          if (
+              perf.get("status") != "PASSED"
+              or perf.get("errors")
+              or perf.get("measured_frames", 0) <= 0
+              or perf.get("project_max_fps") != 30
+              or abs(float(perf.get("scaling_3d_scale", 0.0)) - 0.75) > 0.01
+          ):
               print("Performance report validation failed:", perf)
               sys.exit(1)
-          print(f"Verified perf_report.json: status={perf['status']}, measured_frames={perf['measured_frames']}, avg_fps={perf['average_fps']:.2f}")
+          print(f"Verified perf_report.json: status={perf['status']}, max_fps={perf['project_max_fps']}, scale={perf['scaling_3d_scale']}, measured_frames={perf['measured_frames']}, avg_fps={perf['average_fps']:.2f}")
           PY
 
       - name: Stage 6 - Export Android Debug APK
