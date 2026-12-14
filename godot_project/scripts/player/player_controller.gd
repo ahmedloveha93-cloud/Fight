@@ -4,13 +4,14 @@ extends CharacterBody3D
 ## Third-person CharacterBody3D controller supporting proportional touch joystick and desktop WASD.
 
 @export_group("Movement Speeds")
-@export var walk_speed: float = 2.5
-@export var run_speed: float = 5.5
-@export_range(0.1, 0.95, 0.05) var run_input_threshold: float = 0.65
+@export var walk_speed: float = 1.8
+@export var run_speed: float = 4.6
+@export_range(0.1, 0.75, 0.05) var walk_cruise_start: float = 0.45
+@export_range(0.1, 0.95, 0.05) var run_input_threshold: float = 0.78
 
 @export_group("Acceleration & Turning")
-@export var ground_acceleration: float = 12.0
-@export var ground_deceleration: float = 14.0
+@export var ground_acceleration: float = 9.5
+@export var ground_deceleration: float = 12.0
 @export var air_acceleration: float = 4.0
 @export var turn_speed: float = 10.0
 
@@ -116,9 +117,13 @@ func _update_desired_movement_input() -> void:
 
 
 func _map_analog_magnitude_to_speed(magnitude: float) -> float:
+	var effective_walk_start: float = minf(walk_cruise_start, maxf(run_input_threshold - 0.05, 0.05))
+	if magnitude <= effective_walk_start:
+		var creep_t: float = magnitude / maxf(effective_walk_start, 0.01)
+		return walk_speed * clampf(creep_t, 0.0, 1.0)
+
 	if magnitude <= run_input_threshold:
-		var walk_t: float = magnitude / maxf(run_input_threshold, 0.01)
-		return walk_speed * clampf(walk_t, 0.0, 1.0)
+		return walk_speed
 
 	var run_t: float = (magnitude - run_input_threshold) / maxf(1.0 - run_input_threshold, 0.01)
 	return lerpf(walk_speed, run_speed, clampf(run_t, 0.0, 1.0))
