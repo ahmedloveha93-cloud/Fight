@@ -1,0 +1,44 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://tests/performance/perf_benchmark.gd" id="1_perf_script"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_perf_panel"]
+bg_color = Color(0.05, 0.08, 0.14, 0.85)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.9, 0.68, 0.25, 1)
+corner_radius_top_left = 8
+corner_radius_top_right = 8
+corner_radius_bottom_right = 8
+corner_radius_bottom_left = 8
+
+[node name="PerfBenchmark" type="Node"]
+script = ExtResource("1_perf_script")
+
+[node name="PerfHud" type="CanvasLayer" parent="."]
+layer = 110
+
+[node name="PanelContainer" type="PanelContainer" parent="PerfHud"]
+offset_left = 16.0
+offset_top = 236.0
+offset_right = 680.0
+offset_bottom = 368.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_perf_panel")
+
+[node name="MarginContainer" type="MarginContainer" parent="PerfHud/PanelContainer"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 8
+
+[node name="StatsLabel" type="Label" parent="PerfHud/PanelContainer/MarginContainer"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_colors/font_color = Color(0.98, 0.94, 0.82, 1)
+theme_override_font_sizes/font_size = 16
+text = "Starting performance benchmark..."

@@ -81,24 +81,73 @@ jobs:
           export/android/debug_keystore_pass = "android"
           EOF
 
-      - name: Import Godot Project Resources (Headless)
+      - name: Stage 1 - Verify Required Project and Test Files
         run: |
-          "$HOME/godot/Godot_v${GODOT_VERSION}_linux.x86_64" --headless --path godot_project --import
+          for f in \
+            godot_project/project.godot \
+            godot_project/export_presets.cfg \
+            godot_project/scenes/debug/diagnostic_loader.tscn \
+            godot_project/scenes/main/test_world.tscn \
+            godot_project/scenes/player/player.tscn \
+            godot_project/scenes/camera/third_person_camera.tscn \
+            godot_project/scenes/ui/touch_controls.tscn \
+            godot_project/tests/run_tests.gd \
+            godot_project/tests/unit/test_player_config.gd \
+            godot_project/tests/unit/test_camera_rig.gd \
+            godot_project/tests/unit/test_touch_multitouch.gd \
+            godot_project/tests/integration/test_world_simulation.gd \
+            godot_project/tests/performance/perf_benchmark.tscn \
+            godot_project/tests/performance/perf_benchmark.gd; do
+            test -f "$f" || { echo "Missing required file: $f"; exit 1; }
+          done
+          echo "All required project and test files verified."
 
-      - name: Run Godot 4.3 Headless Scene Check
+      - name: Stage 2 - Import Godot Project and Check GDScript/Resources
         run: |
-          "$HOME/godot/Godot_v${GODOT_VERSION}_linux.x86_64" --headless --path godot_project --quit-after 5 2>&1 | tee "${GITHUB_WORKSPACE}/godot_headless_log.txt"
-          if grep -E "SCRIPT ERROR|\[DIAGNOSTIC\] \[FAIL\]" "${GITHUB_WORKSPACE}/godot_headless_log.txt"; then
-            echo "Godot headless diagnostic check reported errors."
+          set -o pipefail
+          "$HOME/godot/Godot_v${GODOT_VERSION}_linux.x86_64" --headless --path godot_project --import 2>&1 | tee "${GITHUB_WORKSPACE}/godot_import_log.txt"
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script" "${GITHUB_WORKSPACE}/godot_import_log.txt"; then
+            echo "GDScript or import error detected during Stage 2."
             exit 1
           fi
 
-      - name: Export Android Debug APK
+      - name: Stage 3 - Check Headless Scene and Resource Loading
+        run: |
+          set -o pipefail
+          "$HOME/godot/Godot_v${GODOT_VERSION}_linux.x86_64" --headless --path godot_project --quit-after 5 2>&1 | tee "${GITHUB_WORKSPACE}/godot_headless_log.txt"
+          if grep -E "SCRIPT ERROR|\[DIAGNOSTIC\] \[FAIL\]" "${GITHUB_WORKSPACE}/godot_headless_log.txt"; then
+            echo "Godot headless scene load check reported errors."
+            exit 1
+          fi
+
+      - name: Stage 4 - Run Unit and 3D Integration Test Suite
+        run: |
+          set -o pipefail
+          "$HOME/godot/Godot_v${GODOT_VERSION}_linux.x86_64" --headless --path godot_project -s res://tests/run_tests.gd 2>&1 | tee "${GITHUB_WORKSPACE}/godot_tests_log.txt"
+          test -f "godot_project/tests/reports/test_report.txt"
+          test -f "godot_project/tests/reports/test_report.json"
+          if grep -E "SCRIPT ERROR|Parse Error" "${GITHUB_WORKSPACE}/godot_tests_log.txt"; then
+            echo "GDScript error detected during Stage 4 test execution."
+            exit 1
+          fi
+
+      - name: Stage 5 - Run Standalone CI Performance Benchmark
+        run: |
+          set -o pipefail
+          "$HOME/godot/Godot_v${GODOT_VERSION}_linux.x86_64" --headless --path godot_project res://tests/performance/perf_benchmark.tscn -- --duration=3 --auto-quit 2>&1 | tee "${GITHUB_WORKSPACE}/godot_perf_log.txt"
+          test -f "godot_project/tests/reports/perf_report.txt"
+          test -f "godot_project/tests/reports/perf_report.json"
+          if grep -E "SCRIPT ERROR|\[ERROR\]" "${GITHUB_WORKSPACE}/godot_perf_log.txt"; then
+            echo "Performance benchmark reported runtime or script errors."
+            exit 1
+          fi
+
+      - name: Stage 6 - Export Android Debug APK
         run: |
           mkdir -p "${GITHUB_WORKSPACE}/build"
           "$HOME/godot/Godot_v${GODOT_VERSION}_linux.x86_64" --headless --path godot_project --export-debug "Android" "${GITHUB_WORKSPACE}/build/survival-phase1-debug.apk"
 
-      - name: Verify APK Integrity and Signature
+      - name: Stage 7 - Verify APK Integrity and Signature
         run: |
           APK_PATH="${GITHUB_WORKSPACE}/build/survival-phase1-debug.apk"
           test -s "$APK_PATH"
@@ -109,11 +158,29 @@ jobs:
           unzip -l "$APK_PATH" | grep -E "assets/.*(project\.binary|diagnostic_loader\.tscn|test_world\.tscn)"
           "${ANDROID_HOME}/build-tools/34.0.0/apksigner" verify --verbose "$APK_PATH"
 
-      - name: Upload Debug APK Artifact
+      - name: Stage 8a - Upload Automated Test and Performance Reports (Always)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: survival-phase1-test-reports
+          path: |
+            godot_project/tests/reports/test_report.txt
+            godot_project/tests/reports/test_report.json
+            godot_project/tests/reports/perf_report.txt
+            godot_project/tests/reports/perf_report.json
+            godot_import_log.txt
+            godot_headless_log.txt
+            godot_tests_log.txt
+            godot_perf_log.txt
+          if-no-files-found: warn
+
+      - name: Stage 8b - Upload Debug APK Artifact
         uses: actions/upload-artifact@v4
         with:
           name: survival-phase1-debug-apk
           path: |
             build/survival-phase1-debug.apk
             godot_headless_log.txt
+            godot_project/tests/reports/test_report.txt
+            godot_project/tests/reports/perf_report.txt
           if-no-files-found: error
