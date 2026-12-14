@@ -111,8 +111,8 @@ static func _test_world_runtime_cap_enforcement_and_lighting(tree_root: Window) 
 			err = "Environment ambient_light_color too dark (%s)." % str(world_env.environment.ambient_light_color)
 		elif world_env.environment.reflected_light_source != Environment.REFLECTION_SOURCE_DISABLED:
 			err = "Environment reflected_light_source must be DISABLED for mobile performance."
-		elif world_env.environment.tonemap_mode != Environment.TONE_MAPPER_LINEAR:
-			err = "Environment tonemap_mode expected LINEAR (0), got %s" % str(world_env.environment.tonemap_mode)
+		elif world_env.environment.tonemap_mode != Environment.TONE_MAPPER_FILMIC:
+			err = "Environment tonemap_mode expected FILMIC (2), got %s" % str(world_env.environment.tonemap_mode)
 		elif perf_overlay == null or not (perf_overlay is PerfOverlay):
 			err = "TestWorld missing toggleable PerfOverlay child."
 
