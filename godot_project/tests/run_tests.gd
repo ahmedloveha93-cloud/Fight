@@ -16,6 +16,7 @@ const TestCameraRigScript = preload("res://tests/unit/test_camera_rig.gd")
 const TestTouchMultitouchScript = preload("res://tests/unit/test_touch_multitouch.gd")
 const TestWorldSimulationScript = preload("res://tests/integration/test_world_simulation.gd")
 const TestIndustrialZoneScript = preload("res://tests/integration/test_industrial_zone.gd")
+const TestVerticalSliceScript = preload("res://tests/integration/test_vertical_slice.gd")
 
 const ANDROID_DEVICE_ONLY_CHECKS: Array[String] = [
 	"Thermal throttling and sustained smoothness on Mali-G71 MP2 (Samsung Galaxy A7 2018)",
@@ -68,6 +69,7 @@ func _run_suite_async() -> void:
 	# 3. 3D Simulation Integration Tests
 	results.append_array(await TestWorldSimulationScript.run_all(self))
 	results.append_array(await TestIndustrialZoneScript.run_all(self))
+	results.append_array(await TestVerticalSliceScript.run_all(self))
 
 	var evaluated: Dictionary = EvaluatorScript.evaluate_results(results)
 	var reports_saved: bool = _write_reports(evaluated)
@@ -90,6 +92,8 @@ func _check_core_project_resources() -> Array[Dictionary]:
 		"res://scenes/main/test_world.tscn",
 		"res://scenes/main/industrial_zone_world.tscn",
 		"res://scenes/world/industrial_sector_01.tscn",
+		"res://scenes/main/vertical_slice_world.tscn",
+		"res://scenes/world/vertical_slice_substation.tscn",
 		"res://scenes/props/industrial/checkpoint_booth.tscn",
 		"res://scenes/props/industrial/concrete_rubble_pile.tscn",
 		"res://scenes/props/industrial/floodlight_tower.tscn",
@@ -113,6 +117,8 @@ func _check_core_project_resources() -> Array[Dictionary]:
 		"res://scripts/ui/touch_controls.gd",
 		"res://scripts/ui/virtual_joystick.gd",
 		"res://scripts/main/test_world.gd",
+		"res://scripts/main/vertical_slice_world.gd",
+		"res://scripts/world/vertical_slice_batcher.gd",
 		"res://scripts/debug/diagnostic_loader.gd",
 		"res://scripts/debug/perf_overlay.gd"
 	]
@@ -157,7 +163,9 @@ func _check_scene_meshes_and_materials() -> Dictionary:
 		"res://scenes/player/player.tscn",
 		"res://scenes/main/test_world.tscn",
 		"res://scenes/world/industrial_sector_01.tscn",
-		"res://scenes/main/industrial_zone_world.tscn"
+		"res://scenes/main/industrial_zone_world.tscn",
+		"res://scenes/world/vertical_slice_substation.tscn",
+		"res://scenes/main/vertical_slice_world.tscn"
 	]
 
 	var checked_meshes: int = 0

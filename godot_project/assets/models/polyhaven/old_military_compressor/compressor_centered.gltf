@@ -1,0 +1,264 @@
+{
+  "asset": {
+    "generator": "Khronos glTF Blender I/O v5.1.19",
+    "version": "2.0"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "Scene",
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "old_military_compressor",
+      "translation": [
+        0.422,
+        0.002,
+        4.219
+      ]
+    }
+  ],
+  "meshes": [
+    {
+      "name": "compressor_low.002",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 0
+        },
+        {
+          "attributes": {
+            "POSITION": 4,
+            "NORMAL": 5,
+            "TEXCOORD_0": 6
+          },
+          "indices": 7,
+          "material": 1
+        }
+      ]
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 18990,
+      "type": "VEC3",
+      "min": [
+        -0.721126139163971,
+        -0.0016261767596006393,
+        -5.056589126586914
+      ],
+      "max": [
+        -0.12284350395202637,
+        1.1774601936340332,
+        -3.381044864654541
+      ]
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 18990,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 18990,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5123,
+      "count": 56430,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 4,
+      "componentType": 5126,
+      "count": 170,
+      "type": "VEC3",
+      "min": [
+        -0.4110568165779114,
+        0.8516324162483215,
+        -3.6649210453033447
+      ],
+      "max": [
+        -0.38528716564178467,
+        0.8735313415527344,
+        -3.6391515731811523
+      ]
+    },
+    {
+      "bufferView": 5,
+      "componentType": 5126,
+      "count": 170,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 6,
+      "componentType": 5126,
+      "count": 170,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 7,
+      "componentType": 5123,
+      "count": 768,
+      "type": "SCALAR"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 227880,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 227880,
+      "byteLength": 227880,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 455760,
+      "byteLength": 151920,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 607680,
+      "byteLength": 112860,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 720540,
+      "byteLength": 2040,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 722580,
+      "byteLength": 2040,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 724620,
+      "byteLength": 1360,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 725980,
+      "byteLength": 1536,
+      "target": 34963
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 727516,
+      "uri": "compressor_centered_opt.bin"
+    }
+  ],
+  "materials": [
+    {
+      "doubleSided": true,
+      "name": "old_military_compressor",
+      "normalTexture": {
+        "index": 0
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 1
+        },
+        "metallicRoughnessTexture": {
+          "index": 2
+        }
+      }
+    },
+    {
+      "alphaMode": "BLEND",
+      "doubleSided": true,
+      "name": "old_military_compressor_glass",
+      "normalTexture": {
+        "index": 3
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 4
+        },
+        "metallicRoughnessTexture": {
+          "index": 5
+        }
+      }
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
+      "source": 1
+    },
+    {
+      "sampler": 0,
+      "source": 2
+    },
+    {
+      "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
+      "source": 3
+    },
+    {
+      "sampler": 0,
+      "source": 2
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/jpeg",
+      "name": "old_military_compressor_nor_gl",
+      "uri": "textures/old_military_compressor_nor_gl_1k.jpg"
+    },
+    {
+      "mimeType": "image/jpeg",
+      "name": "old_military_compressor_diff",
+      "uri": "textures/old_military_compressor_diff_1k.jpg"
+    },
+    {
+      "mimeType": "image/jpeg",
+      "name": "old_military_compressor_metal-old_military_compressor_rough",
+      "uri": "textures/old_military_compressor_arm_1k.jpg"
+    },
+    {
+      "mimeType": "image/jpeg",
+      "name": "old_military_compressor_diff",
+      "uri": "textures/old_military_compressor_diff_1k.jpg"
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987
+    }
+  ]
+}

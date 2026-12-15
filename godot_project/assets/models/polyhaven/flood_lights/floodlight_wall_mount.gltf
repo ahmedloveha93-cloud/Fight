@@ -1,0 +1,293 @@
+{
+  "asset": {
+    "generator": "Khronos glTF Blender I/O v5.2.41",
+    "version": "2.0"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "floodlight_wall_mount",
+      "mesh": 0
+    }
+  ],
+  "meshes": [
+    {
+      "name": "floodlight_wall_mount",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "mode": 4,
+          "material": 0
+        },
+        {
+          "attributes": {
+            "POSITION": 4,
+            "NORMAL": 5,
+            "TEXCOORD_0": 6
+          },
+          "indices": 7,
+          "mode": 4,
+          "material": 1
+        }
+      ]
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 2669,
+      "type": "VEC3",
+      "min": [
+        -0.13668887317180634,
+        -0.09581741997987904,
+        -0.09264966839037625
+      ],
+      "max": [
+        0.13668935000896454,
+        0.0833629170210386,
+        0.18025974929332733
+      ]
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 2669,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 2669,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5123,
+      "count": 6762,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 4,
+      "componentType": 5126,
+      "count": 60,
+      "type": "VEC3",
+      "min": [
+        -0.09909459203481674,
+        -0.07213652344485717,
+        0.072805028372962
+      ],
+      "max": [
+        0.09909459203481674,
+        0.05242371815659785,
+        0.09074510864547067
+      ]
+    },
+    {
+      "bufferView": 5,
+      "componentType": 5126,
+      "count": 60,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 6,
+      "componentType": 5126,
+      "count": 60,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 7,
+      "componentType": 5123,
+      "count": 270,
+      "type": "SCALAR"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 32028,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 32028,
+      "byteLength": 32028,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 64056,
+      "byteLength": 21352,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 85408,
+      "byteLength": 13524,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 98932,
+      "byteLength": 720,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 99652,
+      "byteLength": 720,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 100372,
+      "byteLength": 480,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 100852,
+      "byteLength": 540,
+      "target": 34963
+    }
+  ],
+  "buffers": [
+    {
+      "uri": "floodlight_wall_mount_merged.bin",
+      "byteLength": 101392
+    }
+  ],
+  "materials": [
+    {
+      "doubleSided": true,
+      "emissiveFactor": [
+        1,
+        1,
+        1
+      ],
+      "emissiveTexture": {
+        "index": 0
+      },
+      "extensions": {
+        "KHR_materials_emissive_strength": {
+          "emissiveStrength": 8
+        }
+      },
+      "name": "flood_lights",
+      "normalTexture": {
+        "index": 1
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 2
+        },
+        "metallicRoughnessTexture": {
+          "index": 3
+        }
+      }
+    },
+    {
+      "alphaMode": "BLEND",
+      "doubleSided": true,
+      "name": "flood_lights_glass",
+      "normalTexture": {
+        "index": 4
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 5
+        },
+        "metallicFactor": 0,
+        "metallicRoughnessTexture": {
+          "index": 6
+        }
+      }
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
+      "source": 1
+    },
+    {
+      "sampler": 0,
+      "source": 2
+    },
+    {
+      "sampler": 0,
+      "source": 3
+    },
+    {
+      "sampler": 0,
+      "source": 4
+    },
+    {
+      "sampler": 0,
+      "source": 5
+    },
+    {
+      "sampler": 0,
+      "source": 6
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/jpeg",
+      "name": "flood_lights_emissive",
+      "uri": "textures/flood_lights_emissive_1k.jpg"
+    },
+    {
+      "mimeType": "image/jpeg",
+      "name": "flood_lights_nor_gl",
+      "uri": "textures/flood_lights_nor_gl_1k.jpg"
+    },
+    {
+      "mimeType": "image/jpeg",
+      "name": "flood_lights_diff",
+      "uri": "textures/flood_lights_diff_1k.jpg"
+    },
+    {
+      "mimeType": "image/jpeg",
+      "name": "flood_lights_metal-flood_lights_rough",
+      "uri": "textures/flood_lights_arm_1k.jpg"
+    },
+    {
+      "mimeType": "image/jpeg",
+      "name": "flood_lights_glass_nor_gl",
+      "uri": "textures/flood_lights_glass_nor_gl_1k.jpg"
+    },
+    {
+      "mimeType": "image/jpeg",
+      "name": "flood_lights_glass_diff-flood_lights_glass_alpha",
+      "uri": "textures/flood_lights_glass_diff_1k.jpg"
+    },
+    {
+      "mimeType": "image/jpeg",
+      "name": "flood_lights_glass_rough",
+      "uri": "textures/flood_lights_glass_arm_1k.jpg"
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987
+    }
+  ]
+}

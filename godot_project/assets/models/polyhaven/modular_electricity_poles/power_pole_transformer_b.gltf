@@ -1,0 +1,280 @@
+{
+  "asset": {
+    "generator": "Khronos glTF Blender I/O v3.6.27",
+    "version": "2.0"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "power_pole_transformer_b",
+      "mesh": 0
+    }
+  ],
+  "meshes": [
+    {
+      "name": "power_pole_transformer_b",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "mode": 4,
+          "material": 0
+        },
+        {
+          "attributes": {
+            "POSITION": 4,
+            "NORMAL": 5,
+            "TEXCOORD_0": 6
+          },
+          "indices": 7,
+          "mode": 4,
+          "material": 1
+        }
+      ]
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 16851,
+      "type": "VEC3",
+      "min": [
+        -0.8500000238418579,
+        -2.812594175338745e-07,
+        -0.42612093687057495
+      ],
+      "max": [
+        0.43692639470100403,
+        6.130000114440918,
+        0.4261207580566406
+      ]
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 16851,
+      "type": "VEC3",
+      "min": [
+        -1.0,
+        -1.0,
+        -1.0
+      ],
+      "max": [
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 16851,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5123,
+      "count": 36018,
+      "type": "SCALAR"
+    },
+    {
+      "bufferView": 4,
+      "componentType": 5126,
+      "count": 158,
+      "type": "VEC3",
+      "min": [
+        -0.07000000029802322,
+        0.0,
+        -0.07000000029802322
+      ],
+      "max": [
+        0.07000000029802322,
+        6.0,
+        0.07000000029802322
+      ]
+    },
+    {
+      "bufferView": 5,
+      "componentType": 5126,
+      "count": 158,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 6,
+      "componentType": 5126,
+      "count": 158,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 7,
+      "componentType": 5123,
+      "count": 432,
+      "type": "SCALAR"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 202212,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 202212,
+      "byteLength": 202212,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 404424,
+      "byteLength": 134808,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 539232,
+      "byteLength": 72036,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 611268,
+      "byteLength": 1896,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 613164,
+      "byteLength": 1896,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 615060,
+      "byteLength": 1264,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 616324,
+      "byteLength": 864,
+      "target": 34963
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 617188,
+      "uri": "power_pole_transformer_b_opt.bin"
+    }
+  ],
+  "materials": [
+    {
+      "doubleSided": true,
+      "name": "modular_electricity_poles_pieces",
+      "normalTexture": {
+        "index": 0
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 1
+        },
+        "metallicRoughnessTexture": {
+          "index": 2
+        }
+      }
+    },
+    {
+      "doubleSided": true,
+      "name": "modular_electricity_poles",
+      "normalTexture": {
+        "index": 3
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 4
+        },
+        "metallicFactor": 0,
+        "metallicRoughnessTexture": {
+          "index": 5
+        }
+      }
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
+      "source": 1
+    },
+    {
+      "sampler": 0,
+      "source": 2
+    },
+    {
+      "sampler": 0,
+      "source": 3
+    },
+    {
+      "sampler": 0,
+      "source": 4
+    },
+    {
+      "sampler": 0,
+      "source": 5
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/jpeg",
+      "name": "modular_electricity_poles_pieces_nor_gl",
+      "uri": "textures/modular_electricity_poles_pieces_nor_gl_1k.jpg"
+    },
+    {
+      "mimeType": "image/jpeg",
+      "name": "modular_electricity_poles_pieces_diff",
+      "uri": "textures/modular_electricity_poles_pieces_diff_1k.jpg"
+    },
+    {
+      "mimeType": "image/jpeg",
+      "name": "modular_electricity_poles_pieces_metal-modular_electricity_poles_pieces_rough",
+      "uri": "textures/modular_electricity_poles_pieces_arm_1k.jpg"
+    },
+    {
+      "mimeType": "image/jpeg",
+      "name": "modular_electricity_poles_nor_gl",
+      "uri": "textures/modular_electricity_poles_nor_gl_1k.jpg"
+    },
+    {
+      "mimeType": "image/jpeg",
+      "name": "modular_electricity_poles_diff",
+      "uri": "textures/modular_electricity_poles_diff_1k.jpg"
+    },
+    {
+      "mimeType": "image/jpeg",
+      "name": "modular_electricity_poles_rough",
+      "uri": "textures/modular_electricity_poles_arm_1k.jpg"
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987
+    }
+  ]
+}

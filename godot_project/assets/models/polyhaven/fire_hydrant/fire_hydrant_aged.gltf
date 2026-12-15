@@ -1,0 +1,159 @@
+{
+  "asset": {
+    "generator": "Khronos glTF Blender I/O v3.6.27",
+    "version": "2.0"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "name": "fire_hydrant_aged",
+      "mesh": 0
+    }
+  ],
+  "meshes": [
+    {
+      "name": "fire_hydrant_aged",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "mode": 4,
+          "material": 0
+        }
+      ]
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 6765,
+      "type": "VEC3",
+      "min": [
+        -0.14176885783672333,
+        -8.871516911312938e-05,
+        -0.12653666734695435
+      ],
+      "max": [
+        0.13285468518733978,
+        0.7993673086166382,
+        0.1912069022655487
+      ]
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 6765,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 6765,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5123,
+      "count": 26010,
+      "type": "SCALAR"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 81180,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 81180,
+      "byteLength": 81180,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 162360,
+      "byteLength": 54120,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 216480,
+      "byteLength": 52020,
+      "target": 34963
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 268500,
+      "uri": "fire_hydrant_aged_opt.bin"
+    }
+  ],
+  "materials": [
+    {
+      "doubleSided": true,
+      "name": "fire_hydrant_aged",
+      "normalTexture": {
+        "index": 0
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 1
+        },
+        "metallicRoughnessTexture": {
+          "index": 2
+        }
+      }
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
+      "source": 1
+    },
+    {
+      "sampler": 0,
+      "source": 2
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/jpeg",
+      "name": "fire_hydrant_aged_nor_gl",
+      "uri": "textures/fire_hydrant_aged_nor_gl_1k.jpg"
+    },
+    {
+      "mimeType": "image/jpeg",
+      "name": "fire_hydrant_aged_diff",
+      "uri": "textures/fire_hydrant_aged_diff_1k.jpg"
+    },
+    {
+      "mimeType": "image/jpeg",
+      "name": "fire_hydrant_aged_metal-fire_hydrant_aged_rough",
+      "uri": "textures/fire_hydrant_aged_arm_1k.jpg"
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987
+    }
+  ]
+}

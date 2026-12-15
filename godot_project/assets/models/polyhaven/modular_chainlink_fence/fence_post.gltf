@@ -1,0 +1,164 @@
+{
+  "asset": {
+    "generator": "Khronos glTF Blender I/O v3.6.27",
+    "version": "2.0"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "name": "Scene",
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "modular_chainlink_post_middle",
+      "translation": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "meshes": [
+    {
+      "name": "Cylinder.160",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 0
+        }
+      ]
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 0,
+      "componentType": 5126,
+      "count": 1442,
+      "type": "VEC3",
+      "min": [
+        -0.07500145584344864,
+        0.0,
+        -0.07414565235376358
+      ],
+      "max": [
+        0.07500144839286804,
+        2.5229129791259766,
+        0.07415131479501724
+      ]
+    },
+    {
+      "bufferView": 1,
+      "componentType": 5126,
+      "count": 1442,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 2,
+      "componentType": 5126,
+      "count": 1442,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 3,
+      "componentType": 5123,
+      "count": 3021,
+      "type": "SCALAR"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteOffset": 0,
+      "byteLength": 17304,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 17304,
+      "byteLength": 17304,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 34608,
+      "byteLength": 11536,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 46144,
+      "byteLength": 6042,
+      "target": 34963
+    }
+  ],
+  "buffers": [
+    {
+      "byteLength": 52186,
+      "uri": "fence_post_opt.bin"
+    }
+  ],
+  "materials": [
+    {
+      "doubleSided": true,
+      "name": "modular_chainlink_fence_posts",
+      "normalTexture": {
+        "index": 0
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 1
+        },
+        "metallicRoughnessTexture": {
+          "index": 2
+        }
+      }
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
+      "source": 1
+    },
+    {
+      "sampler": 0,
+      "source": 2
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/jpeg",
+      "name": "modular_chainlink_fence_posts_nor_gl",
+      "uri": "textures/modular_chainlink_fence_posts_nor_gl_1k.jpg"
+    },
+    {
+      "mimeType": "image/jpeg",
+      "name": "modular_chainlink_fence_posts_diff",
+      "uri": "textures/modular_chainlink_fence_posts_diff_1k.jpg"
+    },
+    {
+      "mimeType": "image/jpeg",
+      "name": "modular_chainlink_fence_posts_metal-modular_chainlink_fence_posts_rough",
+      "uri": "textures/modular_chainlink_fence_posts_arm_1k.jpg"
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987
+    }
+  ]
+}

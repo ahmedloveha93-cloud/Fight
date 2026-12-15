@@ -91,6 +91,11 @@ jobs:
             godot_project/scenes/main/test_world.tscn \
             godot_project/scenes/main/industrial_zone_world.tscn \
             godot_project/scenes/world/industrial_sector_01.tscn \
+            godot_project/scenes/main/vertical_slice_world.tscn \
+            godot_project/scenes/world/vertical_slice_substation.tscn \
+            godot_project/scripts/main/vertical_slice_world.gd \
+            godot_project/scripts/world/vertical_slice_batcher.gd \
+            godot_project/assets/ASSET_MANIFEST.md \
             godot_project/scenes/props/industrial/checkpoint_booth.tscn \
             godot_project/scenes/props/industrial/concrete_rubble_pile.tscn \
             godot_project/scenes/props/industrial/floodlight_tower.tscn \
@@ -119,6 +124,7 @@ jobs:
             godot_project/tests/unit/test_touch_multitouch.gd \
             godot_project/tests/integration/test_world_simulation.gd \
             godot_project/tests/integration/test_industrial_zone.gd \
+            godot_project/tests/integration/test_vertical_slice.gd \
             godot_project/tests/performance/perf_benchmark.tscn \
             godot_project/tests/performance/perf_benchmark.gd; do
             test -f "$f" || { echo "Missing required file: $f"; exit 1; }
@@ -260,7 +266,7 @@ jobs:
           sha256sum "$APK_PATH"
           unzip -t "$APK_PATH" > /dev/null
           unzip -l "$APK_PATH" | grep -E "AndroidManifest\.xml|classes\.dex|lib/arm64-v8a/libgodot_android\.so"
-          unzip -l "$APK_PATH" | grep -E "assets/.*(project\.binary|diagnostic_loader\.tscn|test_world\.tscn|industrial_zone_world\.tscn)"
+          unzip -l "$APK_PATH" | grep -E "assets/.*(project\.binary|diagnostic_loader\.tscn|test_world\.tscn|industrial_zone_world\.tscn|vertical_slice_world\.tscn)"
           "${ANDROID_HOME}/build-tools/34.0.0/apksigner" verify --verbose "$APK_PATH"
 
       - name: Stage 8a - Upload Automated Test and Performance Reports (Always)

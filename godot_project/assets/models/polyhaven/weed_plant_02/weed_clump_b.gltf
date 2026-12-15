@@ -1,0 +1,275 @@
+{
+  "asset": {
+    "generator": "Khronos glTF Blender I/O v4.0.44",
+    "version": "2.0"
+  },
+  "scene": 0,
+  "scenes": [
+    {
+      "nodes": [
+        0
+      ]
+    }
+  ],
+  "nodes": [
+    {
+      "mesh": 0,
+      "name": "weed_plant_02_b_LOD0",
+      "translation": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "meshes": [
+    {
+      "name": "Plane.003",
+      "primitives": [
+        {
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "material": 0
+        }
+      ]
+    }
+  ],
+  "accessors": [
+    {
+      "bufferView": 21,
+      "componentType": 5126,
+      "count": 1656,
+      "max": [
+        0.24381237626075747,
+        0.1760013970313594,
+        0.2580969274044037
+      ],
+      "min": [
+        -0.24381237626075747,
+        0.0,
+        -0.2580969274044037
+      ],
+      "type": "VEC3",
+      "byteOffset": 0
+    },
+    {
+      "bufferView": 5,
+      "componentType": 5126,
+      "count": 1656,
+      "type": "VEC3"
+    },
+    {
+      "bufferView": 6,
+      "componentType": 5126,
+      "count": 1656,
+      "type": "VEC2"
+    },
+    {
+      "bufferView": 7,
+      "componentType": 5123,
+      "count": 6819,
+      "type": "SCALAR"
+    }
+  ],
+  "bufferViews": [
+    {
+      "buffer": 0,
+      "byteLength": 24708,
+      "byteOffset": 0,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 24708,
+      "byteOffset": 24708,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 16472,
+      "byteOffset": 49416,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 17802,
+      "byteOffset": 65888,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 19872,
+      "byteOffset": 83692,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 19872,
+      "byteOffset": 103564,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 13248,
+      "byteOffset": 123436,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 13638,
+      "byteOffset": 136684,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 9592,
+      "byteOffset": 150324,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 14388,
+      "byteOffset": 159916,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 14388,
+      "byteOffset": 174304,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 9592,
+      "byteOffset": 188692,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 10596,
+      "byteOffset": 198284,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 17136,
+      "byteOffset": 208880,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 17136,
+      "byteOffset": 226016,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 11424,
+      "byteOffset": 243152,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 11568,
+      "byteOffset": 254576,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteLength": 19368,
+      "byteOffset": 266144,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 19368,
+      "byteOffset": 285512,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 12912,
+      "byteOffset": 304880,
+      "target": 34962
+    },
+    {
+      "buffer": 0,
+      "byteLength": 13092,
+      "byteOffset": 317792,
+      "target": 34963
+    },
+    {
+      "buffer": 0,
+      "byteOffset": 330884,
+      "byteLength": 19872,
+      "target": 34962
+    }
+  ],
+  "buffers": [
+    {
+      "uri": "weed_clump_b.bin",
+      "byteLength": 350756
+    }
+  ],
+  "materials": [
+    {
+      "alphaCutoff": 0.5,
+      "alphaMode": "MASK",
+      "doubleSided": true,
+      "name": "weed_plant_02",
+      "normalTexture": {
+        "index": 0
+      },
+      "pbrMetallicRoughness": {
+        "baseColorTexture": {
+          "index": 1
+        },
+        "metallicFactor": 0,
+        "metallicRoughnessTexture": {
+          "index": 2
+        }
+      }
+    }
+  ],
+  "textures": [
+    {
+      "sampler": 0,
+      "source": 0
+    },
+    {
+      "sampler": 0,
+      "source": 1
+    },
+    {
+      "sampler": 0,
+      "source": 2
+    }
+  ],
+  "images": [
+    {
+      "mimeType": "image/jpeg",
+      "name": "weed_plant_02_nor_gl",
+      "uri": "textures/weed_plant_02_nor_gl_1k.jpg"
+    },
+    {
+      "mimeType": "image/jpeg",
+      "name": "weed_plant_02_diff-weed_plant_02_alpha",
+      "uri": "textures/weed_plant_02_diff_1k.jpg"
+    },
+    {
+      "mimeType": "image/jpeg",
+      "name": "weed_plant_02_rough",
+      "uri": "textures/weed_plant_02_arm_1k.jpg"
+    }
+  ],
+  "samplers": [
+    {
+      "magFilter": 9729,
+      "minFilter": 9987
+    }
+  ]
+}
