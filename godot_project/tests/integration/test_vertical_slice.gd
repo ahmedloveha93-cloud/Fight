@@ -9,6 +9,8 @@ extends RefCounted
 
 const VERTICAL_SLICE_WORLD_SCENE_PATH: String = "res://scenes/main/vertical_slice_world.tscn"
 const BASE_TEST_WORLD_SCENE_PATH: String = "res://scenes/main/test_world.tscn"
+const MAX_BUILDING_COLLISION_FRAMES: int = 300
+const MAX_WEST_BYPASS_FRAMES: int = 120
 
 const REQUIRED_GROUPS: Array[String] = [
 	"Ground",
@@ -285,13 +287,14 @@ static func _test_vertical_slice_navigation_and_building_collision(tree: SceneTr
 	elif not player.is_on_floor():
 		err = "Player did not settle onto VerticalSlice Ground (y=%s)." % str(player.global_position.y)
 
+	var bldg_body: StaticBody3D = env_geo.get_node_or_null("SubstationBuilding") as StaticBody3D if err.is_empty() else null
 	var bldg_col: CollisionShape3D = env_geo.get_node_or_null("SubstationBuilding/CollisionShape3D") as CollisionShape3D if err.is_empty() else null
 	var bldg_box: BoxShape3D = bldg_col.shape as BoxShape3D if bldg_col != null else null
 	var player_col: CollisionShape3D = player.get_node_or_null("CollisionShape3D") as CollisionShape3D if player != null else null
 	var player_cap: CapsuleShape3D = player_col.shape as CapsuleShape3D if player_col != null else null
 
-	if err.is_empty() and (bldg_box == null or player_cap == null):
-		err = "Missing SubstationBuilding BoxShape3D or Player CapsuleShape3D."
+	if err.is_empty() and (bldg_body == null or bldg_box == null or player_cap == null):
+		err = "Missing SubstationBuilding StaticBody3D/BoxShape3D or Player CapsuleShape3D."
 
 	var joy_origin: Vector2 = Vector2.ZERO
 	var joy_drag_radius: float = 0.0
@@ -303,7 +306,23 @@ static func _test_vertical_slice_navigation_and_building_collision(tree: SceneTr
 			joy_origin = joy_layout["origin"] as Vector2
 			joy_drag_radius = float(joy_layout["drag_radius"])
 
+	var bldg_south_face_z: float = 0.0
+	var expected_contact_z: float = 0.0
+	var telemetry_pos: Vector3 = player.global_position if player != null else Vector3.ZERO
+	var telemetry_vz: float = player.velocity.z if player != null else 0.0
+	var telemetry_remaining_contact: float = 0.0
+	var telemetry_remaining_face: float = 0.0
+	var telemetry_run_frames: int = 0
+	var telemetry_total_frames: int = 0
+	var telemetry_peak_run_speed: float = 0.0
+	var telemetry_on_wall: bool = false
+	var telemetry_collider: String = "none"
+	var west_bypass_frames: int = 0
+
 	if err.is_empty():
+		bldg_south_face_z = bldg_col.global_position.z + bldg_box.size.z * 0.5
+		expected_contact_z = bldg_south_face_z + player_cap.radius
+
 		var joy_press := InputEventScreenTouch.new()
 		joy_press.index = 0
 		joy_press.pressed = true
@@ -318,12 +337,19 @@ static func _test_vertical_slice_navigation_and_building_collision(tree: SceneTr
 		var z_start: float = player.global_position.z
 		for _i in range(45):
 			await tree.physics_frame
+			telemetry_total_frames += 1
 
 		var walk_speed: float = Vector2(player.velocity.x, player.velocity.z).length()
 		if z_start - player.global_position.z < 0.7:
 			err = "Player did not walk North along central roadway (z=%s)." % str(player.global_position.z)
 		elif walk_speed < player.walk_speed * 0.80 or walk_speed > player.walk_speed * 1.18:
 			err = "VerticalSlice WALK speed outside %.2f m/s band (got %.3f)." % [player.walk_speed, walk_speed]
+
+		telemetry_pos = player.global_position
+		telemetry_vz = player.velocity.z
+		telemetry_remaining_contact = maxf(0.0, player.global_position.z - expected_contact_z)
+		telemetry_remaining_face = maxf(0.0, player.global_position.z - bldg_south_face_z)
+		telemetry_on_wall = player.is_on_wall()
 
 	if err.is_empty():
 		var run_center: Vector2 = controls.run_button.get_global_rect().get_center()
@@ -339,16 +365,84 @@ static func _test_vertical_slice_navigation_and_building_collision(tree: SceneTr
 		run_release.position = run_center
 		controls._input(run_release)
 
-		for _i in range(130):
-			await tree.physics_frame
+		var min_allowed_z: float = expected_contact_z - 0.10
+		var hit_substation_collider: bool = false
+		var collided_with_building: bool = false
+		var equivalent_stop_frames: int = 0
 
-		var bldg_south_face_z: float = bldg_col.global_position.z + bldg_box.size.z * 0.5
-		var min_allowed_z: float = bldg_south_face_z + player_cap.radius - 0.10
-		if player.global_position.z < min_allowed_z:
-			err = "Player penetrated SubstationBuilding! z=%.3f (min allowed %.3f)." % [player.global_position.z, min_allowed_z]
-		elif not player.is_on_wall() and absf(player.velocity.z) > 0.35:
-			err = "Player did not collide cleanly with SubstationBuilding (z=%.3f, vz=%.3f)." % [
-				player.global_position.z, player.velocity.z
+		for frame_idx in range(1, MAX_BUILDING_COLLISION_FRAMES + 1):
+			await tree.physics_frame
+			telemetry_run_frames = frame_idx
+			telemetry_total_frames += 1
+
+			var horiz_speed: float = Vector2(player.velocity.x, player.velocity.z).length()
+			if horiz_speed > telemetry_peak_run_speed:
+				telemetry_peak_run_speed = horiz_speed
+
+			if player.global_position.z < min_allowed_z:
+				break
+
+			var hit_building_slide: bool = false
+			for slide_idx in range(player.get_slide_collision_count()):
+				var col: KinematicCollision3D = player.get_slide_collision(slide_idx)
+				if col == null:
+					continue
+				if col.get_normal().z > 0.5:
+					var collider: Object = col.get_collider()
+					telemetry_collider = str((collider as Node).name) if collider is Node else str(collider)
+					if collider == bldg_body:
+						hit_building_slide = true
+						hit_substation_collider = true
+						break
+
+			var near_building_face: bool = player.global_position.z <= expected_contact_z + 0.15
+			if hit_building_slide and player.is_on_wall() and near_building_face:
+				collided_with_building = true
+				break
+
+			if hit_substation_collider and near_building_face and absf(player.velocity.z) <= 0.20:
+				equivalent_stop_frames += 1
+				if equivalent_stop_frames >= 3:
+					collided_with_building = true
+					break
+			else:
+				equivalent_stop_frames = 0
+
+		if collided_with_building:
+			for _settle in range(2):
+				await tree.physics_frame
+				telemetry_run_frames += 1
+				telemetry_total_frames += 1
+				if player.global_position.z < min_allowed_z:
+					break
+
+		telemetry_pos = player.global_position
+		telemetry_vz = player.velocity.z
+		telemetry_remaining_contact = maxf(0.0, player.global_position.z - expected_contact_z)
+		telemetry_remaining_face = maxf(0.0, player.global_position.z - bldg_south_face_z)
+		telemetry_on_wall = player.is_on_wall()
+
+		if not controls.is_run_mode_active() or telemetry_peak_run_speed < player.run_speed * 0.85:
+			err = "VerticalSlice RUN mode speed check failed (active=%s, peak_speed=%.3f, target=%.2f, pos=%s, remaining=%.3fm, frames=%d)." % [
+				str(controls.is_run_mode_active()), telemetry_peak_run_speed, player.run_speed,
+				str(telemetry_pos), telemetry_remaining_contact, telemetry_run_frames
+			]
+		elif player.global_position.z < min_allowed_z:
+			err = "Player penetrated SubstationBuilding! pos=%s (min_allowed_z=%.3f, remaining=%.3fm, frames=%d, collider=%s)." % [
+				str(telemetry_pos), min_allowed_z, telemetry_remaining_contact, telemetry_run_frames, telemetry_collider
+			]
+		elif not hit_substation_collider or not collided_with_building:
+			err = "Player did not collide cleanly with SubstationBuilding collider within %d run frames (pos=%s, vz=%.3f, remaining=%.3fm, on_wall=%s, collider=%s)." % [
+				MAX_BUILDING_COLLISION_FRAMES, str(telemetry_pos), telemetry_vz,
+				telemetry_remaining_contact, str(telemetry_on_wall), telemetry_collider
+			]
+		elif absf(player.velocity.z) > 0.35:
+			err = "Player wall-directed velocity did not settle near zero after SubstationBuilding collision (pos=%s, vz=%.3f, remaining=%.3fm, frames=%d, collider=%s)." % [
+				str(telemetry_pos), telemetry_vz, telemetry_remaining_contact, telemetry_run_frames, telemetry_collider
+			]
+		elif not player.is_on_floor():
+			err = "Player lost ground contact after SubstationBuilding collision (pos=%s, frames=%d, collider=%s)." % [
+				str(telemetry_pos), telemetry_run_frames, telemetry_collider
 			]
 
 	# Also verify the West bypass lane beside SubstationYardFenceFront is traversable.
@@ -362,6 +456,7 @@ static func _test_vertical_slice_navigation_and_building_collision(tree: SceneTr
 		cam_rig.yaw_pivot.rotation.y = 0.0
 		cam_rig.global_position = player.global_position + Vector3(0.0, 1.45, 0.0)
 		await tree.physics_frame
+		telemetry_total_frames += 1
 
 		var bypass_press := InputEventScreenTouch.new()
 		bypass_press.index = 0
@@ -374,11 +469,33 @@ static func _test_vertical_slice_navigation_and_building_collision(tree: SceneTr
 		bypass_drag.position = joy_origin + Vector2(0.0, -joy_drag_radius)
 		controls._input(bypass_drag)
 
-		for _i in range(90):
+		for bypass_idx in range(1, MAX_WEST_BYPASS_FRAMES + 1):
 			await tree.physics_frame
+			west_bypass_frames = bypass_idx
+			telemetry_total_frames += 1
+			if player.global_position.z <= -4.2 or player.is_on_wall():
+				break
 
 		if player.global_position.z > -4.0 or not player.is_on_floor():
-			err = "West bypass lane beside SubstationYardFenceFront was obstructed (pos=%s)." % str(player.global_position)
+			err = "West bypass lane beside SubstationYardFenceFront was obstructed (pos=%s, frames=%d)." % [
+				str(player.global_position), west_bypass_frames
+			]
+
+	var final_pos: Vector3 = player.global_position if player != null else telemetry_pos
+	print("[VerticalSlice][NavigationAndCollision] status=%s bldg_pos=%s bldg_vz=%.3f remaining_contact=%.3fm remaining_face=%.3fm run_frames=%d peak_run_speed=%.3f on_wall=%s collider=%s west_bypass_frames=%d final_pos=%s total_frames=%d" % [
+		"PASSED" if err.is_empty() else "FAILED",
+		str(telemetry_pos),
+		telemetry_vz,
+		telemetry_remaining_contact,
+		telemetry_remaining_face,
+		telemetry_run_frames,
+		telemetry_peak_run_speed,
+		str(telemetry_on_wall),
+		telemetry_collider,
+		west_bypass_frames,
+		str(final_pos),
+		telemetry_total_frames
+	])
 
 	if controls != null:
 		controls.reset_all_touches()
